@@ -2,54 +2,12 @@
   "day": 2,
   "title": "2日目「南征北伐」",
   "items": [
-    {
-      "id": "d2_trib",
-      "label": "エジプト：貢物数 (100個で祈祷1回=25pt)",
-      "type": "trib",
-      "placeholder": "個数 (例: 60000)"
-    },
-    {
-      "id": "d2_sand_ratio",
-      "label": "エジプト：時の砂1個あたりの貢物数",
-      "type": "sand_ratio",
-      "default_value": "57",
-      "placeholder": "例: 57",
-      "help_img": "Screenshot_20261028_200848.jpg"
-    },
-    {
-      "id": "d2_sand",
-      "label": "エジプト：時の砂",
-      "type": "sand",
-      "placeholder": "個数 (例: 2075)"
-    },
-    {
-      "id": "d2_toramoku",
-      "label": "虎杢 (1個=10pt / 虎杢消費)",
-      "unit_pt": 10,
-      "tech_key": "b_toramoku",
-      "placeholder": "個数 (例: 13150)",
-      "note": "※龍甲片の10倍以下の数値にしてください"
-    },
-    {
-      "id": "d2_stamina",
-      "label": "遠征スタミナ (1消費=20pt / 遠征スタミナ)",
-      "unit_pt": 20,
-      "tech_key": "b_stamina",
-      "placeholder": "スタミナ量 (例: 250)"
-    },
-    {
-      "id": "d2_nikuman",
-      "label": "肉まん (1個=スタミナ3回復=60pt / 遠征スタミナ)",
-      "type": "nikuman",
-      "tech_key": "b_stamina",
-      "placeholder": "個数 (例: 579)"
-    },
-    {
-      "id": "d2_ship",
-      "label": "海上シルクロード (鄭和の宝船 4隻固定 / 船団派遣)",
-      "type": "fixed_ship",
-      "base_pt": 19200,
-      "tech_key": "b_ship"
-    }
+    { "id": "d2_trib", "label": "エジプト：貢物数 (100個で祈祷1回=25pt)", "type": "trib", "placeholder": "個数 (例: 60000)" },
+    { "id": "d2_sand_ratio", "label": "エジプト：時の砂1個あたりの貢物数", "type": "sand_ratio", "default_value": "57", "placeholder": "例: 57", "help_img": "Screenshot_20261028_200848.jpg" },
+    { "id": "d2_sand", "label": "エジプト：時の砂", "type": "sand", "placeholder": "個数 (例: 2075)" },
+    { "id": "d2_shinryokutan", "label": "陣形：心力丹 (1個=120pt)", "placeholder": "個数 (例: 100)", "unit_pt": 120 },
+    { "id": "d2_toramoku", "label": "虎杢 (1個=10pt / 虎杢消費)", "unit_pt": 10, "tech_key": "b_toramoku", "placeholder": "個数 (例: 13150)", "note": "※龍甲片の10倍以下の数値にしてください" },
+    { "id": "d2_stamina", "label": "遠征スタミナ (1消費=20pt / 遠征スタミナ)", "unit_pt": 20, "tech_key": "b_stamina", "placeholder": "スタミナ量 (例: 250)" },
+    { "id": "d2_nikuman", "label": "肉まん (1個=スタミナ3回復=60pt / 遠征スタミナ)", "type": "nikuman", "tech_key": "b_stamina", "placeholder": "個数 (例: 579)" }
   ]
 }
