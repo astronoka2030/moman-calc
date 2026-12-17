@@ -263,6 +263,7 @@ function clearAll() {
     calc();
   }
 }
+
 function calc() {
   saveInputs();
   let grandTotal = 0;
@@ -369,6 +370,46 @@ function calc() {
           const pEl = document.getElementById(`${item.id}-p`);
           if (pEl) pEl.innerText = itemN ? `${itemN.toLocaleString()}個 (巡回${itemN.toLocaleString()}回分) ➔ ${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt (期待値)` : '';
         }
+        else if (item.type === 'd4_omikuji') {
+          // 封禅運の個数 → 1回10万消費で祈願回数算出
+          const fuzenUn = parseNum(document.getElementById(item.id)?.value);
+          const draws = Math.floor(fuzenUn / 100000);
+
+          // 1回あたりの期待値（1/15, 2/15 厳密値ベース）
+          // 土地: 10万*(1/15) + 4万*(2/15) + 2万*(2/15) = 22万/15 ≈ 14,666.6667
+          const landPerDraw = 220000 / 15;
+          const expectedLand = draws * landPerDraw;
+          const baseLandPt = (expectedLand / 10000) * 5;
+          itemPt = baseLandPt * mult;
+
+          // 加速札: 50*(1/15) + 20*(2/15) + 10*(2/15) = 110/15 ≈ 7.3333枚
+          const accPerDraw = 110 / 15;
+          const expectedAcc = draws * accPerDraw;
+
+          const pEl = document.getElementById(`${item.id}-p`);
+          if (pEl) {
+            if (fuzenUn) {
+              const landMan = (expectedLand / 10000).toFixed(2);
+              const accStr = expectedAcc.toLocaleString(undefined, {maximumFractionDigits: 1});
+              if (mult > 1) {
+                pEl.innerHTML = `祈願${draws.toLocaleString()}回 (土地期待値: 約${landMan}万 / 加速札期待値: 約${accStr}枚)<br>基本: ${baseLandPt.toLocaleString(undefined, {maximumFractionDigits: 1})} ➔ <span class="boost-pt">${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt</span>`;
+              } else {
+                pEl.innerHTML = `祈願${draws.toLocaleString()}回 (土地期待値: 約${landMan}万 / 加速札期待値: 約${accStr}枚) ➔ <span class="boost-pt">${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt</span>`;
+              }
+            } else {
+              pEl.innerHTML = '';
+            }
+          }
+        }
+        else if (item.type === 'unverified_exclude') {
+          // 計算方法未確認のため一旦ポイント計算から除外
+          itemPt = 0;
+          const num = parseNum(document.getElementById(item.id)?.value);
+          const pEl = document.getElementById(`${item.id}-p`);
+          if (pEl) {
+            pEl.innerText = num ? '※計算方法未確認のため合計から除外中' : '※計算方法未確認のため一旦除外中';
+          }
+        }
         else if (item.type === 'kangaku_card' || item.type === 'kangaku_card_people') {
           const speedVal = parseNum(document.getElementById('d5_kangaku_speed')?.value);
           const cardN = parseNum(document.getElementById(item.id)?.value);
@@ -412,10 +453,10 @@ function calc() {
           if (el) el.innerText = `${Math.floor(itemPt).toLocaleString()} pt 固定`;
         }
         else if (item.type === 'd3_resource_fixed') {
-          const itemCount = parseNum(document.getElementById(item.id)?.value);
-          itemPt = item.base_per_item * itemCount * mult;
+          // 計算方法未確認のため一旦ポイント計算から除外
+          itemPt = 0;
           const el = document.getElementById('d3_fixed_disp');
-          if (el) el.innerText = `${Math.floor(itemPt).toLocaleString()} pt 固定 (×${itemCount}品目 / 領地資源倍率反映)`;
+          if (el) el.innerText = '※計算方法未確認のため合計から除外中';
         }
         else {
           const num = parseNum(document.getElementById(item.id)?.value);
