@@ -113,7 +113,7 @@ function renderUI() {
           <div class="sub-preview" id="d1_night_72h-p"></div>
         </div>
         <div class="item-row">
-          <div class="label-container"><label>盛唐夜市：自然経過時間 (時間 / 最大22時間)</label></div>
+          <div class="label-container"><label>盛唐夜市：時間経過 (時間 / 最大22時間)</label></div>
           <input type="text" id="d1_night_22h" class="save-input" placeholder="時間 (例: 22)" value="${day.night_market.default_h22 || ''}" oninput="calc()">
           <div class="sub-preview" id="d1_night_22h-p"></div>
         </div>
@@ -137,7 +137,7 @@ function renderUI() {
           <div class="sub-preview" id="d5_kangaku_72h-p"></div>
         </div>
         <div class="item-row">
-          <div class="label-container"><label>諸子百家：自然経過時間 (時間 / 最大22時間)</label></div>
+          <div class="label-container"><label>諸子百家：時間経過 (時間 / 最大22時間)</label></div>
           <input type="text" id="d5_kangaku_22h" class="save-input" placeholder="時間 (例: 22)" value="${day.kangaku_market.default_h22 || ''}" oninput="calc()">
           <div class="sub-preview" id="d5_kangaku_22h-p"></div>
         </div>
@@ -162,13 +162,10 @@ function renderUI() {
           </div>
         `;
         
-        if (item.type === 'fixed_ship' || item.type === 'fixed_simple') {
-          html += `<div class="sub-preview" id="${item.id}_disp"></div>`;
-        } else if (item.type === 'd3_resource_fixed') {
-          html += `<input type="text" id="${item.id}" class="save-input" placeholder="${item.placeholder || ''}" value="${item.default_value || ''}" oninput="calc()">`;
+        if (item.type === 'fixed_ship' || item.type === 'fixed_simple' || item.type === 'd3_resource_fixed' || item.type === 'd2_egypt_time_summary') {
           if (item.note) html += `<div class="note-text">${item.note}</div>`;
-          html += `<div class="sub-preview" id="d3_fixed_disp"></div>`;
-        } else if (['sand_ratio', 'd4_patrol_land_val', 'd6_fukuryo_speed'].includes(item.type)) {
+          html += `<div class="sub-preview" id="${item.id}_disp"></div>`;
+        } else if (['sand_ratio', 'd4_patrol_land_val', 'd6_fukuryo_speed', 'd2_factory_rate'].includes(item.type)) {
           html += `<input type="text" id="${item.id}" class="save-input" placeholder="${item.placeholder || ''}" value="${item.default_value || ''}" oninput="calc()">`;
           if (item.note) html += `<div class="note-text">${item.note}</div>`;
         } else {
@@ -245,11 +242,15 @@ function loadInputs() {
 function clearAll() {
   if (confirm('すべての入力数値をクリア（リセット）しますか？')) {
     document.querySelectorAll('.save-input').forEach(input => {
-      if (input.id === 'd3_item_count') input.value = '18';
-      else if (input.id === 'd1_night_speed') input.value = '2.73万';
+      if (input.id === 'd1_night_speed') input.value = '2.73万';
       else if (input.id === 'd1_night_72h') input.value = '72';
       else if (input.id === 'd1_night_22h') input.value = '22';
       else if (input.id === 'd2_sand_ratio') input.value = '57';
+      else if (input.id === 'd2_factory_1') input.value = '2.30';
+      else if (input.id === 'd2_factory_2') input.value = '2.10';
+      else if (input.id === 'd2_factory_3') input.value = '1.90';
+      else if (input.id === 'd2_egypt_72h') input.value = '72';
+      else if (input.id === 'd2_egypt_22h') input.value = '22';
       else if (input.id === 'd4_patrol_land_val') input.value = '2.24万';
       else if (input.id === 'd5_kangaku_speed') input.value = '410';
       else if (input.id === 'd5_kangaku_card_people') input.value = '410';
@@ -257,6 +258,7 @@ function clearAll() {
       else if (input.id === 'd5_kangaku_22h') input.value = '22';
       else if (input.id === 'd6_fukuryo_speed') input.value = '300';
       else if (input.id === 'd6_fukuryo_hours') input.value = '200';
+      else if (input.id === 'd6_fukuryo_elapsed_h') input.value = '22';
       else input.value = '';
       localStorage.removeItem('moman_' + input.id);
     });
@@ -319,9 +321,31 @@ function calc() {
           const pEl = document.getElementById(`${item.id}-p`);
           if (pEl) pEl.innerText = sendenN ? `${sendenN.toLocaleString()}枚 ➔ ${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt` : '';
         }
+        else if (item.type === 'd2_factory_rate') {
+          itemPt = 0;
+        }
+        else if (item.type === 'd2_egypt_time_summary') {
+          const r1 = parseNum(document.getElementById('d2_factory_1')?.value);
+          const r2 = parseNum(document.getElementById('d2_factory_2')?.value);
+          const r3 = parseNum(document.getElementById('d2_factory_3')?.value);
+          const totalRatePerMin = r1 + r2 + r3;
+
+          const h72 = parseNum(document.getElementById('d2_egypt_72h')?.value);
+          const h22 = parseNum(document.getElementById('d2_egypt_22h')?.value);
+          const totalHours = h72 + h22;
+
+          const totalTrib = totalRatePerMin * 60 * totalHours;
+          const prayers = Math.floor(totalTrib / 100);
+          itemPt = prayers * 25;
+
+          const el = document.getElementById(`${item.id}_disp`);
+          if (el) {
+            el.innerHTML = `合計 ${totalRatePerMin.toFixed(2)}個/分 × ${totalHours}時間 = 貢物 ${Math.floor(totalTrib).toLocaleString()}個 (祈祷${prayers.toLocaleString()}回分) ➔ <span class="boost-pt">${itemPt.toLocaleString()} pt</span>`;
+          }
+        }
         else if (item.type === 'd6_fukuryo_hours') {
           const speedVal = parseNum(document.getElementById('d6_fukuryo_speed')?.value);
-          const hoursVal = parseNum(document.getElementById('d6_fukuryo_hours')?.value);
+          const hoursVal = parseNum(document.getElementById(item.id)?.value);
 
           const oneWayMin = (175000 / (speedVal + 25)) + 68;
           const totalChargeMin = hoursVal * 60;
@@ -332,7 +356,23 @@ function calc() {
 
           const pEl = document.getElementById(`${item.id}-p`);
           if (pEl) {
-            pEl.innerText = hoursVal ? `${hoursVal}時間 (移動約${trips.toFixed(1)}回 / ${Math.floor(totalDist).toLocaleString()}里) ➔ ${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt` : '';
+            pEl.innerText = hoursVal ? `${hoursVal}時間分 (移動約${trips.toFixed(1)}回 / ${Math.floor(totalDist).toLocaleString()}里) ➔ ${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt` : '';
+          }
+        }
+        else if (item.type === 'd6_fukuryo_elapsed') {
+          const speedVal = parseNum(document.getElementById('d6_fukuryo_speed')?.value);
+          const elapsedH = parseNum(document.getElementById(item.id)?.value);
+          const chargeH = elapsedH * 3; // 10分で+30分（3倍速）
+
+          const oneWayMin = (175000 / (speedVal + 25)) + 68;
+          const trips = (chargeH * 60) / oneWayMin;
+          const totalDist = trips * 2800;
+          const basePt = Math.floor(totalDist / 500) * 100;
+          itemPt = basePt * mult;
+
+          const pEl = document.getElementById(`${item.id}-p`);
+          if (pEl) {
+            pEl.innerText = elapsedH ? `${elapsedH}時間 ➔ +${chargeH}時間分 (移動約${trips.toFixed(1)}回 / ${Math.floor(totalDist).toLocaleString()}里) ➔ ${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt` : '';
           }
         }
         else if (item.type === 'd6_fukuryo_item') {
@@ -371,18 +411,14 @@ function calc() {
           if (pEl) pEl.innerText = itemN ? `${itemN.toLocaleString()}個 (巡回${itemN.toLocaleString()}回分) ➔ ${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt (期待値)` : '';
         }
         else if (item.type === 'd4_omikuji') {
-          // 封禅運の個数 → 1回10万消費で祈願回数算出
           const fuzenUn = parseNum(document.getElementById(item.id)?.value);
           const draws = Math.floor(fuzenUn / 100000);
 
-          // 1回あたりの期待値（1/15, 2/15 厳密値ベース）
-          // 土地: 10万*(1/15) + 4万*(2/15) + 2万*(2/15) = 22万/15 ≈ 14,666.6667
           const landPerDraw = 220000 / 15;
           const expectedLand = draws * landPerDraw;
           const baseLandPt = (expectedLand / 10000) * 5;
           itemPt = baseLandPt * mult;
 
-          // 加速札: 50*(1/15) + 20*(2/15) + 10*(2/15) = 110/15 ≈ 7.3333枚
           const accPerDraw = 110 / 15;
           const expectedAcc = draws * accPerDraw;
 
@@ -402,7 +438,6 @@ function calc() {
           }
         }
         else if (item.type === 'unverified_exclude') {
-          // 計算方法未確認のため一旦ポイント計算から除外
           itemPt = 0;
           const num = parseNum(document.getElementById(item.id)?.value);
           const pEl = document.getElementById(`${item.id}-p`);
@@ -453,28 +488,28 @@ function calc() {
           if (el) el.innerText = `${Math.floor(itemPt).toLocaleString()} pt 固定`;
         }
         else if (item.type === 'd3_resource_fixed') {
-          // 計算方法未確認のため一旦ポイント計算から除外
-          itemPt = 0;
-          const el = document.getElementById('d3_fixed_disp');
-          if (el) el.innerText = '※計算方法未確認のため合計から除外中';
+          const basePt = (22 * 60 / 10) * 3;
+          itemPt = basePt * mult;
+          const el = document.getElementById(`${item.id}_disp`);
+          if (el) {
+            if (mult > 1) {
+              el.innerHTML = `基本: ${basePt.toLocaleString()} ➔ <span class="boost-pt">${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt</span> (22時間÷10分×3pt / 領地資源倍率反映)`;
+            } else {
+              el.innerHTML = `➔ <span class="boost-pt">${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt</span> (22時間÷10分×3pt)`;
+            }
+          }
         }
         else {
           const num = parseNum(document.getElementById(item.id)?.value);
-          
-          // 技巧ボーナス反映後の合計pt（日・全体の合計に加算される値）
           itemPt = num * item.unit_pt * mult;
-          
-          // 技巧ボーナスなし(基本)の合計値
           const baseTotal = num * item.unit_pt;
 
           const pEl = document.getElementById(`${item.id}-p`);
           if (pEl) {
             if (num) {
-              // 技巧ボーナスが効いている場合は「基本: 〇〇 ➔ 反映後pt」を表示（色付き）
               if (mult > 1) {
                 pEl.innerHTML = `基本: ${baseTotal.toLocaleString()} ➔ <span class="boost-pt">${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt</span>`;
               } else {
-                // 技巧ボーナスがない場合は結果だけをシンプルに表示（色付き）
                 pEl.innerHTML = `➔ <span class="boost-pt">${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt</span>`;
               }
             } else {
