@@ -4,6 +4,18 @@ let daysData = [];
 let activeDay = 1;
 let showAllDays = false;
 
+const BONUS_SHORT_LABELS = {
+  b_resource: '領地資源',
+  b_toramoku: '虎杢',
+  b_ship: '船団派遣',
+  b_land: '土地獲得',
+  b_kokando: '知己好感',
+  b_shosho: '緊急詔書',
+  b_advisor: '顧問選抜',
+  b_stamina: 'スタミナ',
+  b_research: '研究'
+};
+
 async function loadAllJSON() {
   try {
     const [configRes, techRes, d1Res, d2Res, d3Res, d4Res, d5Res, d6Res] = await Promise.all([
@@ -166,8 +178,9 @@ function renderUI() {
         });
       }
 
+      const shortName = BONUS_SHORT_LABELS[item.id] || item.name;
       div.innerHTML = `
-        <span>${item.name}:</span>
+        <span class="bonus-label" title="${item.name}">${shortName}</span>
         <select id="${item.id}" class="bonus-select" onchange="calc()">${optionsHtml}</select>
       `;
       bonusContainer.appendChild(div);
@@ -265,8 +278,32 @@ function renderUI() {
       'kangaku_card_people'
     ]);
 
+    const factoryItems = day.day === 2 && day.items
+      ? day.items.filter(item => ['d2_factory_1', 'd2_factory_2', 'd2_factory_3'].includes(item.id))
+      : [];
+    let factoryRendered = false;
+
     if (day.items) {
       day.items.forEach(item => {
+        if (factoryItems.length === 3 && ['d2_factory_1', 'd2_factory_2', 'd2_factory_3'].includes(item.id)) {
+          if (!factoryRendered) {
+            factoryRendered = true;
+            const fieldsHtml = factoryItems.map((f, idx) => `
+              <div class="factory-field">
+                <label for="${f.id}">${idx + 1}号 (個/分)</label>
+                <input type="text" id="${f.id}" class="save-input" placeholder="${f.placeholder || ''}" value="${f.default_value || ''}" oninput="calc()">
+              </div>
+            `).join('');
+            setupRows += `
+              <div class="item-row span-2 is-empty" id="row_d2_factory_group" data-has-input="true" data-filled="false">
+                <div class="label-container"><label>エジプト：加工工場（1〜3号）</label></div>
+                <div class="factory-grid">${fieldsHtml}</div>
+              </div>
+            `;
+          }
+          return;
+        }
+
         if (setupTypes.has(item.type)) {
           setupRows += buildItemRowHtml(item);
         } else {
@@ -388,9 +425,9 @@ function clearAll() {
 
 function updateRowStates() {
   document.querySelectorAll('.item-row').forEach(row => {
-    const input = row.querySelector('.save-input');
-    if (!input) return;
-    const filled = String(input.value || '').trim() !== '';
+    const inputs = Array.from(row.querySelectorAll('.save-input'));
+    if (inputs.length === 0) return;
+    const filled = inputs.some(inp => String(inp.value || '').trim() !== '');
     row.dataset.filled = filled ? 'true' : 'false';
     row.classList.toggle('is-filled', filled);
     row.classList.toggle('is-empty', !filled);

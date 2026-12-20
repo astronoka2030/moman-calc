@@ -21,7 +21,7 @@ h2 {
   font-size: 1.25rem;
 }
 
-/* 技巧ボーナス（既存構造維持） */
+/* 技巧ボーナス（3列チップ風・初期閉じ） */
 .bonus-wrapper {
   background: #ffffff;
   border-radius: 12px;
@@ -57,30 +57,54 @@ h2 {
 }
 
 .bonus-card {
-  padding: 10px 12px;
+  padding: 10px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .bonus-item {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 8px 10px;
-  font-size: 0.85rem;
+  gap: 3px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 6px 8px;
+  font-size: 0.76rem;
+}
+
+.bonus-label {
+  font-weight: 700;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .bonus-select {
   width: 100%;
-  padding: 6px 8px;
+  padding: 4px 5px;
   border: 1px solid #cbd5e1;
   border-radius: 6px;
   background: #ffffff;
-  font-size: 0.88rem;
+  font-size: 0.75rem;
+}
+
+@media (max-width: 480px) {
+  .bonus-card {
+    padding: 8px;
+    gap: 5px;
+  }
+  .bonus-item {
+    padding: 5px 6px;
+    font-size: 0.72rem;
+    border-radius: 8px;
+  }
+  .bonus-select {
+    padding: 3px 4px;
+    font-size: 0.72rem;
+  }
 }
 
 /* ツールバー＆タブ */
@@ -266,6 +290,31 @@ h2 {
 
 .item-row.filter-hidden {
   display: none;
+}
+
+/* エジプト加工工場 3列横並び */
+.factory-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.factory-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.factory-field label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #334155;
+  text-align: center;
+}
+
+.factory-field .save-input {
+  text-align: center;
+  padding: 6px 4px;
 }
 
 .label-container {
