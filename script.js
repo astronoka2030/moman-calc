@@ -109,7 +109,7 @@ function openNoteFromBtn(btn, event) {
 function actionBtnsHtml(item) {
   let btns = '';
   if (item.note) {
-    btns += `<button type="button" class="note-btn" data-note-title="${escAttr(item.label)}" data-note-text="${escAttr(item.note)}" onclick="openNoteFromBtn(this, event)">ℹ️ ヒント</button>`;
+    btns += `<button type="button" class="note-btn" data-note-title="${escAttr(item.label)}" data-note-text="${escAttr(item.note)}" onclick="openNoteFromBtn(this, event)">ℹ️ Note</button>`;
   }
   if (item.help_img) {
     btns += `<button type="button" class="help-btn" onclick="event.stopPropagation(); showModal('${escAttr(item.help_img)}')">💡 場所</button>`;
@@ -282,7 +282,7 @@ function renderUI() {
               <div class="sub-preview" id="d1_night_72h-p"></div>
             </div>
             <div class="group-field">
-              <label for="d1_night_22h">時間経過蓄積分 (最大22時間)</label>
+              <label for="d1_night_22h">時間経過</label>
               <input type="text" id="d1_night_22h" class="save-input" placeholder="例: 22" value="${day.night_market.default_h22 || ''}" oninput="calc()">
               <div class="sub-preview" id="d1_night_22h-p"></div>
             </div>
@@ -330,7 +330,7 @@ function renderUI() {
           <div class="egypt-max-guide" id="d2_egypt_72h_guide"></div>
           <div class="group-grid-2">
             <div class="group-field">
-              <label for="d2_egypt_22h">時間経過蓄積分 (最大22時間)</label>
+              <label for="d2_egypt_22h">時間経過</label>
               <input type="text" id="d2_egypt_22h" class="save-input" placeholder="${e22?.placeholder || '例: 22'}" value="${e22?.default_value || ''}" oninput="calc()">
               <div class="sub-preview" id="d2_egypt_22h-p"></div>
             </div>
@@ -342,7 +342,7 @@ function renderUI() {
           </div>
           <div class="group-grid-2">
             <div class="group-field">
-              <label for="d2_sand_ratio">時の砂1個あたりの貢物数</label>
+              <label for="d2_sand_ratio">時の砂1個の貢物数</label>
               <input type="text" id="d2_sand_ratio" class="save-input" placeholder="${ratio?.placeholder || '例: 57'}" value="${ratio?.default_value || ''}" oninput="calc()">
             </div>
             <div class="group-field">
@@ -422,7 +422,7 @@ function renderUI() {
               <div class="sub-preview" id="d5_kangaku_72h-p"></div>
             </div>
             <div class="group-field">
-              <label for="d5_kangaku_22h">時間経過蓄積分 (最大22時間)</label>
+              <label for="d5_kangaku_22h">時間経過</label>
               <input type="text" id="d5_kangaku_22h" class="save-input" placeholder="例: 22" value="${day.kangaku_market.default_h22 || ''}" oninput="calc()">
               <div class="sub-preview" id="d5_kangaku_22h-p"></div>
             </div>
@@ -441,7 +441,7 @@ function renderUI() {
         ? `<button type="button" class="help-btn" onclick="event.stopPropagation(); showModal('${escAttr(sp.help_img)}')">💡 場所</button>`
         : '';
       const noteBtn = sp?.note
-        ? `<button type="button" class="note-btn" data-note-title="富貴栄華" data-note-text="${escAttr(sp.note)}" onclick="openNoteFromBtn(this, event)">ℹ️ ヒント</button>`
+        ? `<button type="button" class="note-btn" data-note-title="富貴栄華" data-note-text="${escAttr(sp.note)}" onclick="openNoteFromBtn(this, event)">ℹ️ Note</button>`
         : '';
       gridRows += `
         <div class="item-row span-2 is-empty" id="row_d6_fukuryo_group" data-has-input="true" data-filled="false">
@@ -467,7 +467,7 @@ function renderUI() {
               <div class="sub-preview" id="d6_fukuryo_hours-p"></div>
             </div>
             <div class="group-field">
-              <label for="d6_fukuryo_elapsed_h">時間経過蓄積分 (最大22時間)</label>
+              <label for="d6_fukuryo_elapsed_h">時間経過</label>
               <input type="text" id="d6_fukuryo_elapsed_h" class="save-input" placeholder="${el?.placeholder || '例: 22'}" value="${el?.default_value || ''}" oninput="calc()">
               <div class="sub-preview" id="d6_fukuryo_elapsed_h-p"></div>
             </div>
@@ -651,7 +651,7 @@ function calc() {
       dayTotal += (pt72 + pt22);
     }
 
-    // 2日目：エジプト72時間MAX目安＆時間経過蓄積分
+    // 2日目：エジプト72時間MAX目安＆時間経過
     if (day.day === 2) {
       const r1 = parseNum(document.getElementById('d2_factory_1')?.value);
       const r2 = parseNum(document.getElementById('d2_factory_2')?.value);
