@@ -1,6 +1,8 @@
 let configData = {};
 let techBonusData = [];
 let daysData = [];
+let activeDay = 1;
+let showAllDays = false;
 
 async function loadAllJSON() {
   try {
@@ -29,6 +31,8 @@ async function loadAllJSON() {
     renderUI();
     loadInputs();
     calc();
+    switchDayTab(activeDay);
+    applyFilters();
   } catch (err) {
     console.error('JSON読み込みエラー:', err);
   }
@@ -56,6 +60,96 @@ function toggleDay(wrapperEl) {
   }
 }
 
+function switchDayTab(dayNum) {
+  activeDay = dayNum;
+  showAllDays = false;
+  updateViewModeButton();
+
+  document.querySelectorAll('.day-tab').forEach(btn => {
+    btn.classList.toggle('active', Number(btn.dataset.day) === dayNum);
+  });
+
+  document.querySelectorAll('.day-wrapper').forEach(wrap => {
+    const isMatch = Number(wrap.dataset.day) === dayNum;
+    wrap.classList.toggle('tab-hidden', !isMatch);
+    if (isMatch) wrap.classList.remove('collapsed');
+  });
+}
+
+function toggleViewMode() {
+  showAllDays = !showAllDays;
+  updateViewModeButton();
+
+  document.querySelectorAll('.day-wrapper').forEach(wrap => {
+    if (showAllDays) {
+      wrap.classList.remove('tab-hidden');
+    } else {
+      wrap.classList.toggle('tab-hidden', Number(wrap.dataset.day) !== activeDay);
+    }
+  });
+
+  document.querySelectorAll('.day-tab').forEach(btn => {
+    btn.classList.toggle('active', !showAllDays && Number(btn.dataset.day) === activeDay);
+  });
+}
+
+function updateViewModeButton() {
+  const btn = document.getElementById('view-mode-btn');
+  if (btn) {
+    btn.innerText = showAllDays ? 'タブ表示に戻す' : '全日程表示に切替';
+  }
+}
+
+function applyFilters() {
+  const onlyFilled = Boolean(document.getElementById('only-filled-toggle')?.checked);
+  document.querySelectorAll('.item-row').forEach(row => {
+    const hasInput = row.dataset.hasInput === 'true';
+    const isFilled = row.dataset.filled === 'true';
+    const shouldHide = onlyFilled && hasInput && !isFilled;
+    row.classList.toggle('filter-hidden', shouldHide);
+  });
+}
+
+function buildItemRowHtml(item, extraClass = '') {
+  const helpBtn = item.help_img
+    ? `<button type="button" class="help-btn" onclick="event.stopPropagation(); showModal('${item.help_img}')">💡 場所を確認</button>`
+    : '';
+
+  let displayLabel = item.label;
+  if (displayLabel.includes("盛唐夜市：来客")) displayLabel = "盛唐夜市：来客人数 (人/時間)";
+  if (displayLabel === "砂時計1個あたりの貢物数" || displayLabel === '"時の砂"1個あたりの貢物数') displayLabel = "エジプト：時の砂1個あたりの貢物数";
+  if (displayLabel === "エジプト：砂時計") displayLabel = "エジプト：時の砂";
+
+  const isFixed = ['fixed_ship', 'fixed_simple', 'd3_resource_fixed', 'd2_egypt_time_summary'].includes(item.type);
+  const spanClass = (isFixed || item.id === 'd2_egypt_72h' || extraClass === 'span-2') ? 'span-2' : '';
+
+  let html = `<div class="item-row ${spanClass} is-empty" id="row_${item.id}" data-has-input="${isFixed ? 'false' : 'true'}" data-filled="false">`;
+  html += `
+    <div class="label-container">
+      <label for="${item.id}">${displayLabel}</label>
+      ${helpBtn}
+    </div>
+  `;
+
+  if (isFixed) {
+    if (item.note) html += `<div class="note-text">${item.note}</div>`;
+    html += `<div class="sub-preview" id="${item.id}_disp"></div>`;
+  } else if (['sand_ratio', 'd4_patrol_land_val', 'd6_fukuryo_speed', 'd2_factory_rate'].includes(item.type)) {
+    html += `<input type="text" id="${item.id}" class="save-input" placeholder="${item.placeholder || ''}" value="${item.default_value || ''}" oninput="calc()">`;
+    if (item.id === 'd2_egypt_72h') {
+      html += `<div class="note-text egypt-cap-note">※貢物3万以上は受取不可仕様のため、2.99万に調整して3日分貯めて受取→5.??万からさらに3日分貯める運用がMAX目安です。</div>`;
+    }
+    if (item.note) html += `<div class="note-text">${item.note}</div>`;
+  } else {
+    html += `<input type="text" id="${item.id}" class="save-input" placeholder="${item.placeholder || ''}" value="${item.default_value || ''}" oninput="calc()">`;
+    if (item.note) html += `<div class="note-text">${item.note}</div>`;
+    html += `<div class="sub-preview" id="${item.id}-p"></div>`;
+  }
+
+  html += `</div>`;
+  return html;
+}
+
 function renderUI() {
   const bonusContainer = document.getElementById('bonus-container');
   if (bonusContainer) {
@@ -63,7 +157,7 @@ function renderUI() {
     techBonusData.forEach(item => {
       const div = document.createElement('div');
       div.className = 'bonus-item';
-      
+
       let optionsHtml = '';
       if (configData.level_options) {
         configData.level_options.forEach(opt => {
@@ -80,40 +174,52 @@ function renderUI() {
     });
   }
 
+  const tabsContainer = document.getElementById('day-tabs');
+  if (tabsContainer) {
+    tabsContainer.innerHTML = '';
+    daysData.forEach(day => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `day-tab ${day.day === activeDay ? 'active' : ''}`;
+      btn.dataset.day = String(day.day);
+      btn.onclick = () => switchDayTab(day.day);
+      btn.innerHTML = `<span>${day.day}日目</span><span class="tab-sub" id="tab_d${day.day}_pt">0 pt</span>`;
+      tabsContainer.appendChild(btn);
+    });
+  }
+
   const daysContainer = document.getElementById('days-container');
   if (!daysContainer) return;
   daysContainer.innerHTML = '';
 
   daysData.forEach(day => {
     const dayWrap = document.createElement('div');
-    dayWrap.className = 'day-wrapper';
-    
-    let html = `
-      <div class="day-title" onclick="toggleDay(this.parentElement)">
-        <span>${day.title}</span>
-        <span class="day-subtotal" id="d${day.day}_total_disp">0 pt</span>
-      </div>
-      <div class="day-card">
-    `;
+    dayWrap.className = `day-wrapper ${day.day === activeDay || showAllDays ? '' : 'tab-hidden'}`;
+    dayWrap.dataset.day = String(day.day);
+
+    let setupRows = '';
+    let consumeRows = '';
 
     // 1日目：盛唐夜市（時間部分）
     if (day.day === 1 && day.night_market) {
-      const helpBtn = day.night_market.help_img ? `<button class="help-btn" onclick="event.stopPropagation(); showModal('${day.night_market.help_img}')">💡 場所を確認</button>` : '';
-      html += `
-        <div class="item-row">
+      const helpBtn = day.night_market.help_img
+        ? `<button type="button" class="help-btn" onclick="event.stopPropagation(); showModal('${day.night_market.help_img}')">💡 場所を確認</button>`
+        : '';
+      setupRows += `
+        <div class="item-row span-2 is-empty" id="row_d1_night_speed" data-has-input="true" data-filled="false">
           <div class="label-container">
-            <label>盛唐夜市：来客人数 (人/時間)</label>
+            <label for="d1_night_speed">盛唐夜市：来客人数 (人/時間)</label>
             ${helpBtn}
           </div>
           <input type="text" id="d1_night_speed" class="save-input" placeholder="例: 2.73万 または 27300" value="${day.night_market.default_speed || ''}" oninput="calc()">
         </div>
-        <div class="item-row">
-          <div class="label-container"><label>盛唐夜市：貯めた時間 (時間 / 最大72時間)</label></div>
+        <div class="item-row is-empty" id="row_d1_night_72h" data-has-input="true" data-filled="false">
+          <div class="label-container"><label for="d1_night_72h">盛唐夜市：貯めた時間 (時間 / 最大72時間)</label></div>
           <input type="text" id="d1_night_72h" class="save-input" placeholder="時間 (例: 72)" value="${day.night_market.default_h72 || ''}" oninput="calc()">
           <div class="sub-preview" id="d1_night_72h-p"></div>
         </div>
-        <div class="item-row">
-          <div class="label-container"><label>盛唐夜市：時間経過 (時間 / 最大22時間)</label></div>
+        <div class="item-row is-empty" id="row_d1_night_22h" data-has-input="true" data-filled="false">
+          <div class="label-container"><label for="d1_night_22h">盛唐夜市：時間経過 (時間 / 最大22時間)</label></div>
           <input type="text" id="d1_night_22h" class="save-input" placeholder="時間 (例: 22)" value="${day.night_market.default_h22 || ''}" oninput="calc()">
           <div class="sub-preview" id="d1_night_22h-p"></div>
         </div>
@@ -122,64 +228,78 @@ function renderUI() {
 
     // 5日目：諸子百家（時間部分）
     if (day.day === 5 && day.kangaku_market) {
-      const helpBtn = day.kangaku_market.help_img ? `<button class="help-btn" onclick="event.stopPropagation(); showModal('${day.kangaku_market.help_img}')">💡 場所を確認</button>` : '';
-      html += `
-        <div class="item-row">
+      const helpBtn = day.kangaku_market.help_img
+        ? `<button type="button" class="help-btn" onclick="event.stopPropagation(); showModal('${day.kangaku_market.help_img}')">💡 場所を確認</button>`
+        : '';
+      setupRows += `
+        <div class="item-row span-2 is-empty" id="row_d5_kangaku_speed" data-has-input="true" data-filled="false">
           <div class="label-container">
-            <label>諸子百家：学習人数 (人/分)</label>
+            <label for="d5_kangaku_speed">諸子百家：学習人数 (人/分)</label>
             ${helpBtn}
           </div>
           <input type="text" id="d5_kangaku_speed" class="save-input" placeholder="例: 410" value="${day.kangaku_market.default_speed || ''}" oninput="calc()">
         </div>
-        <div class="item-row">
-          <div class="label-container"><label>諸子百家：貯めた時間 (時間 / 最大72時間)</label></div>
+        <div class="item-row is-empty" id="row_d5_kangaku_72h" data-has-input="true" data-filled="false">
+          <div class="label-container"><label for="d5_kangaku_72h">諸子百家：貯めた時間 (時間 / 最大72時間)</label></div>
           <input type="text" id="d5_kangaku_72h" class="save-input" placeholder="時間 (例: 72)" value="${day.kangaku_market.default_h72 || ''}" oninput="calc()">
           <div class="sub-preview" id="d5_kangaku_72h-p"></div>
         </div>
-        <div class="item-row">
-          <div class="label-container"><label>諸子百家：時間経過 (時間 / 最大22時間)</label></div>
+        <div class="item-row is-empty" id="row_d5_kangaku_22h" data-has-input="true" data-filled="false">
+          <div class="label-container"><label for="d5_kangaku_22h">諸子百家：時間経過 (時間 / 最大22時間)</label></div>
           <input type="text" id="d5_kangaku_22h" class="save-input" placeholder="時間 (例: 22)" value="${day.kangaku_market.default_h22 || ''}" oninput="calc()">
           <div class="sub-preview" id="d5_kangaku_22h-p"></div>
         </div>
       `;
     }
 
-    // アイテム展開
+    // アイテムを「基礎・時間経過」と「消費アイテム」に仕分け
+    const setupTypes = new Set([
+      'sand_ratio',
+      'd4_patrol_land_val',
+      'd6_fukuryo_speed',
+      'd6_fukuryo_hours',
+      'd6_fukuryo_elapsed',
+      'd2_factory_rate',
+      'd2_egypt_time_summary',
+      'd3_resource_fixed',
+      'kangaku_card_people'
+    ]);
+
     if (day.items) {
       day.items.forEach(item => {
-        const helpBtn = item.help_img ? `<button class="help-btn" onclick="event.stopPropagation(); showModal('${item.help_img}')">💡 場所を確認</button>` : '';
-        
-        let displayLabel = item.label;
-        if (displayLabel.includes("盛唐夜市：来客")) displayLabel = "盛唐夜市：来客人数 (人/時間)";
-        if (displayLabel === "砂時計1個あたりの貢物数" || displayLabel === '"時の砂"1個あたりの貢物数') displayLabel = "エジプト：時の砂1個あたりの貢物数";
-        if (displayLabel === "エジプト：砂時計") displayLabel = "エジプト：時の砂";
-
-        html += `<div class="item-row">`;
-        html += `
-          <div class="label-container">
-            <label>${displayLabel}</label>
-            ${helpBtn}
-          </div>
-        `;
-        
-        if (item.type === 'fixed_ship' || item.type === 'fixed_simple' || item.type === 'd3_resource_fixed' || item.type === 'd2_egypt_time_summary') {
-          if (item.note) html += `<div class="note-text">${item.note}</div>`;
-          html += `<div class="sub-preview" id="${item.id}_disp"></div>`;
-        } else if (['sand_ratio', 'd4_patrol_land_val', 'd6_fukuryo_speed', 'd2_factory_rate'].includes(item.type)) {
-          html += `<input type="text" id="${item.id}" class="save-input" placeholder="${item.placeholder || ''}" value="${item.default_value || ''}" oninput="calc()">`;
-          if (item.note) html += `<div class="note-text">${item.note}</div>`;
+        if (setupTypes.has(item.type)) {
+          setupRows += buildItemRowHtml(item);
         } else {
-          html += `<input type="text" id="${item.id}" class="save-input" placeholder="${item.placeholder || ''}" value="${item.default_value || ''}" oninput="calc()">`;
-          if (item.note) html += `<div class="note-text">${item.note}</div>`;
-          html += `<div class="sub-preview" id="${item.id}-p"></div>`;
+          consumeRows += buildItemRowHtml(item);
         }
-        
-        html += `</div>`;
       });
     }
 
-    html += `</div>`;
-    dayWrap.innerHTML = html;
+    let bodyHtml = '';
+    if (setupRows) {
+      bodyHtml += `
+        <div class="section-block">
+          <div class="section-heading">基礎設定・時間経過</div>
+          <div class="items-grid">${setupRows}</div>
+        </div>
+      `;
+    }
+    if (consumeRows) {
+      bodyHtml += `
+        <div class="section-block">
+          <div class="section-heading">消費アイテム・アクション</div>
+          <div class="items-grid">${consumeRows}</div>
+        </div>
+      `;
+    }
+
+    dayWrap.innerHTML = `
+      <div class="day-title" onclick="toggleDay(this.parentElement)">
+        <span>${day.title}</span>
+        <span class="day-subtotal" id="d${day.day}_total_disp">0 pt</span>
+      </div>
+      <div class="day-card">${bodyHtml}</div>
+    `;
     daysContainer.appendChild(dayWrap);
   });
 }
@@ -223,7 +343,7 @@ function loadInputs() {
     const savedVal = localStorage.getItem('moman_' + input.id);
     if (savedVal !== null) input.value = savedVal;
   });
-  
+
   document.querySelectorAll('.bonus-select').forEach(sel => {
     const savedVal = localStorage.getItem('moman_' + sel.id);
     if (savedVal !== null) {
@@ -232,7 +352,7 @@ function loadInputs() {
       sel.value = exists ? savedVal : String(defaultBonus);
     }
   });
-  
+
   document.querySelectorAll('.save-check').forEach(chk => {
     const savedVal = localStorage.getItem('moman_' + chk.id);
     if (savedVal !== null) chk.checked = (savedVal === 'true');
@@ -266,6 +386,18 @@ function clearAll() {
   }
 }
 
+function updateRowStates() {
+  document.querySelectorAll('.item-row').forEach(row => {
+    const input = row.querySelector('.save-input');
+    if (!input) return;
+    const filled = String(input.value || '').trim() !== '';
+    row.dataset.filled = filled ? 'true' : 'false';
+    row.classList.toggle('is-filled', filled);
+    row.classList.toggle('is-empty', !filled);
+  });
+  applyFilters();
+}
+
 function calc() {
   saveInputs();
   let grandTotal = 0;
@@ -278,10 +410,10 @@ function calc() {
       const d1_speed = parseNum(document.getElementById('d1_night_speed')?.value);
       const d1_h72 = parseNum(document.getElementById('d1_night_72h')?.value);
       const d1_h22 = parseNum(document.getElementById('d1_night_22h')?.value);
-      
+
       const pt72 = d1_h72 * (d1_speed / 10000) * 100;
       const pt22 = d1_h22 * (d1_speed / 10000) * 100;
-      
+
       const p72El = document.getElementById('d1_night_72h-p');
       if (p72El) p72El.innerText = d1_h72 ? `${d1_h72}時間 ➔ ${pt72.toLocaleString(undefined, {maximumFractionDigits: 1})} pt` : '';
 
@@ -296,7 +428,7 @@ function calc() {
       const d5_speed = parseNum(document.getElementById('d5_kangaku_speed')?.value);
       const d5_h72 = parseNum(document.getElementById('d5_kangaku_72h')?.value);
       const d5_h22 = parseNum(document.getElementById('d5_kangaku_22h')?.value);
-      
+
       const pt72 = d5_speed * 60 * d5_h72 * 0.01;
       const pt22 = d5_speed * 60 * d5_h22 * 0.01;
 
@@ -362,7 +494,7 @@ function calc() {
         else if (item.type === 'd6_fukuryo_elapsed') {
           const speedVal = parseNum(document.getElementById('d6_fukuryo_speed')?.value);
           const elapsedH = parseNum(document.getElementById(item.id)?.value);
-          const chargeH = elapsedH * 3; // 10分で+30分（3倍速）
+          const chargeH = elapsedH * 3;
 
           const oneWayMin = (175000 / (speedVal + 25)) + 68;
           const trips = (chargeH * 60) / oneWayMin;
@@ -395,7 +527,7 @@ function calc() {
           const itemN = parseNum(document.getElementById(item.id)?.value);
           const kokandoPtPerTimes = 20.8 * mult;
           itemPt = itemN * kokandoPtPerTimes;
-          
+
           const pEl = document.getElementById(`${item.id}-p`);
           if (pEl) pEl.innerText = itemN ? `${itemN.toLocaleString()}個 (巡回${itemN.toLocaleString()}回分) ➔ ${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt (期待値)` : '';
         }
@@ -525,6 +657,9 @@ function calc() {
     const dayDisp = document.getElementById(`d${day.day}_total_disp`);
     if (dayDisp) dayDisp.innerText = fmtDayPt(dayTotal);
 
+    const tabSub = document.getElementById(`tab_d${day.day}_pt`);
+    if (tabSub) tabSub.innerText = fmtDayPt(dayTotal);
+
     grandTotal += dayTotal;
   });
 
@@ -532,6 +667,8 @@ function calc() {
   const totalManEl = document.getElementById('total-man');
   if (totalPtEl) totalPtEl.innerText = Math.floor(grandTotal).toLocaleString();
   if (totalManEl) totalManEl.innerText = `（約 ${(grandTotal / 10000).toFixed(2)} 万pt）`;
+
+  updateRowStates();
 }
 
 window.addEventListener('DOMContentLoaded', () => {
