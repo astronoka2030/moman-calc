@@ -47,6 +47,10 @@ async function loadAllJSON() {
     applyFilters();
   } catch (err) {
     console.error('JSON読み込みエラー:', err);
+    const daysContainer = document.getElementById('days-container');
+    if (daysContainer) {
+      daysContainer.innerHTML = `<div style="background:#fee2e2;color:#991b1b;padding:12px;border-radius:10px;font-size:0.86rem;">データの読み込みに失敗しました: ${err.message}</div>`;
+    }
   }
 }
 
@@ -95,10 +99,17 @@ function bonusBadgeHtml(techKey) {
   return `<span class="bonus-badge" title="技巧ボーナス対象：${escAttr(info ? info.name : '')}">✨ ${label}</span>`;
 }
 
+function openNoteFromBtn(btn, event) {
+  if (event) event.stopPropagation();
+  const title = btn.getAttribute('data-note-title') || 'ℹ️ 補足・メモ';
+  const text = btn.getAttribute('data-note-text') || '';
+  showNoteModal(title, text);
+}
+
 function actionBtnsHtml(item) {
   let btns = '';
   if (item.note) {
-    btns += `<button type="button" class="note-btn" onclick="event.stopPropagation(); showNoteModal('${escAttr(item.label)}', '${escAttr(item.note)}')">ℹ️ ヒント</button>`;
+    btns += `<button type="button" class="note-btn" data-note-title="${escAttr(item.label)}" data-note-text="${escAttr(item.note)}" onclick="openNoteFromBtn(this, event)">ℹ️ ヒント</button>`;
   }
   if (item.help_img) {
     btns += `<button type="button" class="help-btn" onclick="event.stopPropagation(); showModal('${escAttr(item.help_img)}')">💡 場所</button>`;
@@ -301,7 +312,7 @@ function renderUI() {
           <div class="label-container">
             <div class="label-main"><label>エジプト</label></div>
             <div class="btn-group">
-              <button type="button" class="note-btn" onclick="event.stopPropagation(); showNoteModal('エジプトの注意点', '${escAttr(noteText)}')">ℹ️ ヒント</button>
+              <button type="button" class="note-btn" data-note-title="エジプトの注意点" data-note-text="${escAttr(noteText)}" onclick="openNoteFromBtn(this, event)">ℹ️ ヒント</button>
               ${helpBtn}
             </div>
           </div>
@@ -433,7 +444,7 @@ function renderUI() {
         ? `<button type="button" class="help-btn" onclick="event.stopPropagation(); showModal('${escAttr(sp.help_img)}')">💡 場所</button>`
         : '';
       const noteBtn = sp?.note
-        ? `<button type="button" class="note-btn" onclick="event.stopPropagation(); showNoteModal('富貴栄華', '${escAttr(sp.note)}')">ℹ️ ヒント</button>`
+        ? `<button type="button" class="note-btn" data-note-title="富貴栄華" data-note-text="${escAttr(sp.note)}" onclick="openNoteFromBtn(this, event)">ℹ️ ヒント</button>`
         : '';
       gridRows += `
         <div class="item-row span-2 is-empty" id="row_d6_fukuryo_group" data-has-input="true" data-filled="false">
