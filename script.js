@@ -304,15 +304,12 @@ function renderUI() {
       const helpBtn = ratio?.help_img
         ? `<button type="button" class="help-btn" onclick="event.stopPropagation(); showModal('${escAttr(ratio.help_img)}')">💡 場所</button>`
         : '';
-      const noteText = '※貢物3万以上は受取不可仕様のため、2.99万に調整して3日分貯めて受取→5.??万からさらに3日分貯める運用がMAX目安です。
-※「時の砂」との二重計上を防ぐため、貯めた時間の入力欄は外し、上の72時間MAX目安を参考に時の砂を入力する形式にしています。';
 
       gridRows += `
         <div class="item-row span-2 is-empty" id="row_d2_egypt_group" data-has-input="true" data-filled="false">
           <div class="label-container">
             <div class="label-main"><label>エジプト</label></div>
             <div class="btn-group">
-              <button type="button" class="note-btn" data-note-title="エジプトの注意点" data-note-text="${escAttr(noteText)}" onclick="openNoteFromBtn(this, event)">ℹ️ ヒント</button>
               ${helpBtn}
             </div>
           </div>
