@@ -15,7 +15,7 @@
 </script>
 
 <!-- 外部CSSファイルの読み込み -->
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 
@@ -56,11 +56,23 @@
   <div class="result-man" id="total-man">（約 0 万pt）</div>
 </div>
 
+<!-- 画像確認モーダル -->
 <div id="image-modal" class="modal-overlay" onclick="closeModal()">
   <img id="modal-img" src="" alt="確認用画像">
 </div>
 
+<!-- 注釈・ヒント用ポップアップモーダル -->
+<div id="note-modal" class="modal-overlay" onclick="closeNoteModal()">
+  <div class="note-modal-card" onclick="event.stopPropagation()">
+    <div class="note-modal-header">
+      <span id="note-modal-title">ℹ️ 補足・メモ</span>
+      <button type="button" class="note-modal-close" onclick="closeNoteModal()">×</button>
+    </div>
+    <div id="note-modal-body" class="note-modal-body"></div>
+  </div>
+</div>
+
 <!-- 外部JSファイルの読み込み -->
-<script src="script.js?v=9"></script>
+<script src="script.js?v=13"></script>
 </body>
 </html>

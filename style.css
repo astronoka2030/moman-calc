@@ -21,7 +21,7 @@ h2 {
   font-size: 1.25rem;
 }
 
-/* 技巧ボーナス（3列チップ風・初期閉じ） */
+/* 技巧ボーナス（3列チップ風・2行ラベル・初期閉じ） */
 .bonus-wrapper {
   background: #ffffff;
   border-radius: 12px;
@@ -71,12 +71,27 @@ h2 {
   border: 1px solid #cbd5e1;
   border-radius: 10px;
   padding: 6px 8px;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
 }
 
 .bonus-label {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.22;
+}
+
+.bonus-name {
   font-weight: 700;
   color: #1e293b;
+  font-size: 0.74rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bonus-scroll {
+  font-size: 0.68rem;
+  color: #475569;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -97,13 +112,18 @@ h2 {
     gap: 5px;
   }
   .bonus-item {
-    padding: 5px 6px;
-    font-size: 0.72rem;
+    padding: 5px 5px;
     border-radius: 8px;
   }
+  .bonus-name {
+    font-size: 0.68rem;
+  }
+  .bonus-scroll {
+    font-size: 0.64rem;
+  }
   .bonus-select {
-    padding: 3px 4px;
-    font-size: 0.72rem;
+    padding: 3px 3px;
+    font-size: 0.71rem;
   }
 }
 
@@ -232,26 +252,6 @@ h2 {
   display: none;
 }
 
-/* セクション分割（基礎・時間経過 / 消費アイテム） */
-.section-block {
-  margin-bottom: 12px;
-}
-
-.section-block:last-child {
-  margin-bottom: 0;
-}
-
-.section-heading {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: #475569;
-  background: #f1f5f9;
-  border-left: 4px solid #0f766e;
-  padding: 5px 10px;
-  border-radius: 4px;
-  margin-bottom: 8px;
-}
-
 .items-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -271,7 +271,7 @@ h2 {
   padding: 9px 10px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   transition: border-color 0.15s, background-color 0.15s;
 }
 
@@ -285,14 +285,66 @@ h2 {
 }
 
 .item-row.is-empty {
-  opacity: 0.86;
+  opacity: 0.88;
 }
 
 .item-row.filter-hidden {
   display: none;
 }
 
-/* エジプト加工工場 3列横並び */
+/* グループ枠 */
+.group-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.group-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.group-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  padding: 6px 6px;
+}
+
+.group-field label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #334155;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.group-field .save-input {
+  text-align: center;
+  padding: 6px 4px;
+  font-size: 0.86rem;
+}
+
+.group-field .sub-preview {
+  text-align: center;
+  font-size: 0.71rem;
+  line-height: 1.25;
+}
+
+.egypt-max-guide {
+  font-size: 0.76rem;
+  color: #92400e;
+  background: #fffbeb;
+  border-left: 3px solid #f59e0b;
+  padding: 5px 8px;
+  border-radius: 4px;
+  line-height: 1.35;
+}
+
 .factory-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -306,7 +358,7 @@ h2 {
 }
 
 .factory-field label {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 600;
   color: #334155;
   text-align: center;
@@ -315,6 +367,7 @@ h2 {
 .factory-field .save-input {
   text-align: center;
   padding: 6px 4px;
+  font-size: 0.86rem;
 }
 
 .label-container {
@@ -324,22 +377,55 @@ h2 {
   gap: 6px;
 }
 
-.label-container label {
+.label-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
   font-size: 0.84rem;
   font-weight: 600;
   color: #1e293b;
 }
 
-.help-btn {
+.label-main label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.btn-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.bonus-badge {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #0f766e;
+  background: #ccfbf1;
+  border: 1px solid #99f6e4;
+  border-radius: 999px;
+  padding: 1px 6px;
+  line-height: 1.35;
+}
+
+.help-btn, .note-btn {
   flex-shrink: 0;
   border: 1px solid #cbd5e1;
   background: #ffffff;
   color: #0f766e;
   border-radius: 6px;
   padding: 2px 7px;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
   cursor: pointer;
+}
+
+.note-btn {
+  color: #334155;
 }
 
 .save-input {
@@ -355,22 +441,6 @@ h2 {
   outline: none;
   border-color: #0f766e;
   box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.14);
-}
-
-.note-text {
-  font-size: 0.76rem;
-  color: #475569;
-  background: #ffffff;
-  border-left: 3px solid #94a3b8;
-  padding: 4px 8px;
-  border-radius: 4px;
-}
-
-.note-text.egypt-cap-note {
-  color: #92400e;
-  background: #fffbeb;
-  border-left-color: #f59e0b;
-  font-weight: 500;
 }
 
 .sub-preview {
@@ -438,7 +508,7 @@ h2 {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.78);
+  background: rgba(15, 23, 42, 0.72);
   justify-content: center;
   align-items: center;
   padding: 16px;
@@ -449,4 +519,41 @@ h2 {
   max-width: 100%;
   max-height: 90vh;
   border-radius: 10px;
+}
+
+.note-modal-card {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.35);
+}
+
+.note-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: #1e293b;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.note-modal-close {
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.note-modal-body {
+  padding: 14px;
+  font-size: 0.88rem;
+  color: #1f2937;
+  line-height: 1.55;
+  white-space: pre-wrap;
 }

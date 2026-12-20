@@ -4,16 +4,16 @@ let daysData = [];
 let activeDay = 1;
 let showAllDays = false;
 
-const BONUS_SHORT_LABELS = {
-  b_resource: '領地資源',
-  b_toramoku: '虎杢',
-  b_ship: '船団派遣',
-  b_land: '土地獲得',
-  b_kokando: '知己好感',
-  b_shosho: '緊急詔書',
-  b_advisor: '顧問選抜',
-  b_stamina: 'スタミナ',
-  b_research: '研究'
+const BONUS_TWO_LINE_LABELS = {
+  b_resource: { name: '領地資源生産', scroll: '善政の巻' },
+  b_toramoku: { name: '虎杢', scroll: '神行の巻' },
+  b_ship: { name: '船団派遣', scroll: '蓄財の巻' },
+  b_land: { name: '土地獲得', scroll: '雄図の巻' },
+  b_kokando: { name: '知己好感度', scroll: '情義の巻' },
+  b_shosho: { name: '通商緊急詔書', scroll: '文心の巻' },
+  b_advisor: { name: '顧問選抜', scroll: '義集い巻' },
+  b_stamina: { name: '遠征スタミナ', scroll: '威徳の巻' },
+  b_research: { name: '研究・精研・技巧', scroll: '匠心の巻' }
 };
 
 async function loadAllJSON() {
@@ -64,6 +64,46 @@ function closeModal() {
   if (modal) {
     modal.style.display = 'none';
   }
+}
+
+function showNoteModal(title, text) {
+  const modal = document.getElementById('note-modal');
+  const t = document.getElementById('note-modal-title');
+  const b = document.getElementById('note-modal-body');
+  if (modal && t && b) {
+    t.innerText = title || 'ℹ️ 補足・メモ';
+    b.innerText = text || '';
+    modal.style.display = 'flex';
+  }
+}
+
+function closeNoteModal() {
+  const modal = document.getElementById('note-modal');
+  if (modal) {
+    modal.style.display = 'none';
+  }
+}
+
+function escAttr(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function bonusBadgeHtml(techKey) {
+  if (!techKey) return '';
+  const info = BONUS_TWO_LINE_LABELS[techKey];
+  const label = info ? info.scroll : 'ボーナス';
+  return `<span class="bonus-badge" title="技巧ボーナス対象：${escAttr(info ? info.name : '')}">✨ ${label}</span>`;
+}
+
+function actionBtnsHtml(item) {
+  let btns = '';
+  if (item.note) {
+    btns += `<button type="button" class="note-btn" onclick="event.stopPropagation(); showNoteModal('${escAttr(item.label)}', '${escAttr(item.note)}')">ℹ️ ヒント</button>`;
+  }
+  if (item.help_img) {
+    btns += `<button type="button" class="help-btn" onclick="event.stopPropagation(); showModal('${escAttr(item.help_img)}')">💡 場所</button>`;
+  }
+  return btns ? `<div class="btn-group">${btns}</div>` : '';
 }
 
 function toggleDay(wrapperEl) {
@@ -123,38 +163,24 @@ function applyFilters() {
 }
 
 function buildItemRowHtml(item, extraClass = '') {
-  const helpBtn = item.help_img
-    ? `<button type="button" class="help-btn" onclick="event.stopPropagation(); showModal('${item.help_img}')">💡 場所を確認</button>`
-    : '';
-
-  let displayLabel = item.label;
-  if (displayLabel.includes("盛唐夜市：来客")) displayLabel = "盛唐夜市：来客人数 (人/時間)";
-  if (displayLabel === "砂時計1個あたりの貢物数" || displayLabel === '"時の砂"1個あたりの貢物数') displayLabel = "エジプト：時の砂1個あたりの貢物数";
-  if (displayLabel === "エジプト：砂時計") displayLabel = "エジプト：時の砂";
-
-  const isFixed = ['fixed_ship', 'fixed_simple', 'd3_resource_fixed', 'd2_egypt_time_summary'].includes(item.type);
-  const spanClass = (isFixed || item.id === 'd2_egypt_72h' || extraClass === 'span-2') ? 'span-2' : '';
+  const isFixed = ['fixed_ship', 'fixed_simple', 'd3_resource_fixed'].includes(item.type);
+  const spanClass = (isFixed || extraClass === 'span-2') ? 'span-2' : '';
 
   let html = `<div class="item-row ${spanClass} is-empty" id="row_${item.id}" data-has-input="${isFixed ? 'false' : 'true'}" data-filled="false">`;
   html += `
     <div class="label-container">
-      <label for="${item.id}">${displayLabel}</label>
-      ${helpBtn}
+      <div class="label-main">
+        <label for="${item.id}">${item.label}</label>
+        ${bonusBadgeHtml(item.tech_key)}
+      </div>
+      ${actionBtnsHtml(item)}
     </div>
   `;
 
   if (isFixed) {
-    if (item.note) html += `<div class="note-text">${item.note}</div>`;
     html += `<div class="sub-preview" id="${item.id}_disp"></div>`;
-  } else if (['sand_ratio', 'd4_patrol_land_val', 'd6_fukuryo_speed', 'd2_factory_rate'].includes(item.type)) {
-    html += `<input type="text" id="${item.id}" class="save-input" placeholder="${item.placeholder || ''}" value="${item.default_value || ''}" oninput="calc()">`;
-    if (item.id === 'd2_egypt_72h') {
-      html += `<div class="note-text egypt-cap-note">※貢物3万以上は受取不可仕様のため、2.99万に調整して3日分貯めて受取→5.??万からさらに3日分貯める運用がMAX目安です。</div>`;
-    }
-    if (item.note) html += `<div class="note-text">${item.note}</div>`;
   } else {
     html += `<input type="text" id="${item.id}" class="save-input" placeholder="${item.placeholder || ''}" value="${item.default_value || ''}" oninput="calc()">`;
-    if (item.note) html += `<div class="note-text">${item.note}</div>`;
     html += `<div class="sub-preview" id="${item.id}-p"></div>`;
   }
 
@@ -178,9 +204,12 @@ function renderUI() {
         });
       }
 
-      const shortName = BONUS_SHORT_LABELS[item.id] || item.name;
+      const info = BONUS_TWO_LINE_LABELS[item.id] || { name: item.name, scroll: '' };
       div.innerHTML = `
-        <span class="bonus-label" title="${item.name}">${shortName}</span>
+        <div class="bonus-label" title="${escAttr(item.name)}">
+          <span class="bonus-name">${info.name}</span>
+          ${info.scroll ? `<span class="bonus-scroll">${info.scroll}</span>` : ''}
+        </div>
         <select id="${item.id}" class="bonus-select" onchange="calc()">${optionsHtml}</select>
       `;
       bonusContainer.appendChild(div);
@@ -210,124 +239,279 @@ function renderUI() {
     dayWrap.className = `day-wrapper ${day.day === activeDay || showAllDays ? '' : 'tab-hidden'}`;
     dayWrap.dataset.day = String(day.day);
 
-    let setupRows = '';
-    let consumeRows = '';
+    let gridRows = '';
 
-    // 1日目：盛唐夜市（時間部分）
+    // 1日目：盛唐夜市（大きい1枠）
     if (day.day === 1 && day.night_market) {
       const helpBtn = day.night_market.help_img
-        ? `<button type="button" class="help-btn" onclick="event.stopPropagation(); showModal('${day.night_market.help_img}')">💡 場所を確認</button>`
+        ? `<button type="button" class="help-btn" onclick="event.stopPropagation(); showModal('${escAttr(day.night_market.help_img)}')">💡 場所</button>`
         : '';
-      setupRows += `
-        <div class="item-row span-2 is-empty" id="row_d1_night_speed" data-has-input="true" data-filled="false">
+      const sendenItem = (day.items || []).find(it => it.id === 'd1_senden');
+      gridRows += `
+        <div class="item-row span-2 is-empty" id="row_d1_night_group" data-has-input="true" data-filled="false">
           <div class="label-container">
-            <label for="d1_night_speed">盛唐夜市：来客人数 (人/時間)</label>
-            ${helpBtn}
+            <div class="label-main"><label>盛唐夜市</label></div>
+            ${helpBtn ? `<div class="btn-group">${helpBtn}</div>` : ''}
           </div>
-          <input type="text" id="d1_night_speed" class="save-input" placeholder="例: 2.73万 または 27300" value="${day.night_market.default_speed || ''}" oninput="calc()">
-        </div>
-        <div class="item-row is-empty" id="row_d1_night_72h" data-has-input="true" data-filled="false">
-          <div class="label-container"><label for="d1_night_72h">盛唐夜市：貯めた時間 (時間 / 最大72時間)</label></div>
-          <input type="text" id="d1_night_72h" class="save-input" placeholder="時間 (例: 72)" value="${day.night_market.default_h72 || ''}" oninput="calc()">
-          <div class="sub-preview" id="d1_night_72h-p"></div>
-        </div>
-        <div class="item-row is-empty" id="row_d1_night_22h" data-has-input="true" data-filled="false">
-          <div class="label-container"><label for="d1_night_22h">盛唐夜市：時間経過 (時間 / 最大22時間)</label></div>
-          <input type="text" id="d1_night_22h" class="save-input" placeholder="時間 (例: 22)" value="${day.night_market.default_h22 || ''}" oninput="calc()">
-          <div class="sub-preview" id="d1_night_22h-p"></div>
+          <div class="group-grid-2">
+            <div class="group-field">
+              <label for="d1_night_speed">来客人数 (人/時間)</label>
+              <input type="text" id="d1_night_speed" class="save-input" placeholder="例: 2.67万" value="${day.night_market.default_speed || ''}" oninput="calc()">
+            </div>
+            <div class="group-field">
+              <label for="d1_senden">宣伝札 (1枚=10分)</label>
+              <input type="text" id="d1_senden" class="save-input" placeholder="${sendenItem?.placeholder || '枚数 (例: 100)'}" value="${sendenItem?.default_value || ''}" oninput="calc()">
+              <div class="sub-preview" id="d1_senden-p"></div>
+            </div>
+          </div>
+          <div class="group-grid-2">
+            <div class="group-field">
+              <label for="d1_night_72h">貯めた時間 (最大72時間)</label>
+              <input type="text" id="d1_night_72h" class="save-input" placeholder="例: 72" value="${day.night_market.default_h72 || ''}" oninput="calc()">
+              <div class="sub-preview" id="d1_night_72h-p"></div>
+            </div>
+            <div class="group-field">
+              <label for="d1_night_22h">時間経過蓄積分 (最大22時間)</label>
+              <input type="text" id="d1_night_22h" class="save-input" placeholder="例: 22" value="${day.night_market.default_h22 || ''}" oninput="calc()">
+              <div class="sub-preview" id="d1_night_22h-p"></div>
+            </div>
+          </div>
         </div>
       `;
     }
 
-    // 5日目：諸子百家（時間部分）
+    // 2日目：エジプト（大きい1枠：加工工場3列＋72時間MAX目安、貯めた時間欄は削除）
+    if (day.day === 2) {
+      const f1 = (day.items || []).find(i => i.id === 'd2_factory_1');
+      const f2 = (day.items || []).find(i => i.id === 'd2_factory_2');
+      const f3 = (day.items || []).find(i => i.id === 'd2_factory_3');
+      const e22 = (day.items || []).find(i => i.id === 'd2_egypt_22h');
+      const trib = (day.items || []).find(i => i.id === 'd2_trib');
+      const ratio = (day.items || []).find(i => i.id === 'd2_sand_ratio');
+      const sand = (day.items || []).find(i => i.id === 'd2_sand');
+
+      const helpBtn = ratio?.help_img
+        ? `<button type="button" class="help-btn" onclick="event.stopPropagation(); showModal('${escAttr(ratio.help_img)}')">💡 場所</button>`
+        : '';
+      const noteText = '※貢物3万以上は受取不可仕様のため、2.99万に調整して3日分貯めて受取→5.??万からさらに3日分貯める運用がMAX目安です。
+※「時の砂」との二重計上を防ぐため、貯めた時間の入力欄は外し、上の72時間MAX目安を参考に時の砂を入力する形式にしています。';
+
+      gridRows += `
+        <div class="item-row span-2 is-empty" id="row_d2_egypt_group" data-has-input="true" data-filled="false">
+          <div class="label-container">
+            <div class="label-main"><label>エジプト</label></div>
+            <div class="btn-group">
+              <button type="button" class="note-btn" onclick="event.stopPropagation(); showNoteModal('エジプトの注意点', '${escAttr(noteText)}')">ℹ️ ヒント</button>
+              ${helpBtn}
+            </div>
+          </div>
+          <div class="factory-grid">
+            <div class="factory-field">
+              <label for="d2_factory_1">加工工場1号 (個/分)</label>
+              <input type="text" id="d2_factory_1" class="save-input" placeholder="${f1?.placeholder || '例: 2.30'}" value="${f1?.default_value || ''}" oninput="calc()">
+            </div>
+            <div class="factory-field">
+              <label for="d2_factory_2">加工工場2号 (個/分)</label>
+              <input type="text" id="d2_factory_2" class="save-input" placeholder="${f2?.placeholder || '例: 2.10'}" value="${f2?.default_value || ''}" oninput="calc()">
+            </div>
+            <div class="factory-field">
+              <label for="d2_factory_3">加工工場3号 (個/分)</label>
+              <input type="text" id="d2_factory_3" class="save-input" placeholder="${f3?.placeholder || '例: 1.90'}" value="${f3?.default_value || ''}" oninput="calc()">
+            </div>
+          </div>
+          <div class="egypt-max-guide" id="d2_egypt_72h_guide"></div>
+          <div class="group-grid-2">
+            <div class="group-field">
+              <label for="d2_egypt_22h">時間経過蓄積分 (最大22時間)</label>
+              <input type="text" id="d2_egypt_22h" class="save-input" placeholder="${e22?.placeholder || '例: 22'}" value="${e22?.default_value || ''}" oninput="calc()">
+              <div class="sub-preview" id="d2_egypt_22h-p"></div>
+            </div>
+            <div class="group-field">
+              <label for="d2_trib">貢物数 (100個=祈祷1回/25pt)</label>
+              <input type="text" id="d2_trib" class="save-input" placeholder="${trib?.placeholder || '例: 60000'}" value="${trib?.default_value || ''}" oninput="calc()">
+              <div class="sub-preview" id="d2_trib-p"></div>
+            </div>
+          </div>
+          <div class="group-grid-2">
+            <div class="group-field">
+              <label for="d2_sand_ratio">時の砂1個あたりの貢物数</label>
+              <input type="text" id="d2_sand_ratio" class="save-input" placeholder="${ratio?.placeholder || '例: 57'}" value="${ratio?.default_value || ''}" oninput="calc()">
+            </div>
+            <div class="group-field">
+              <label for="d2_sand">時の砂</label>
+              <input type="text" id="d2_sand" class="save-input" placeholder="${sand?.placeholder || '例: 2075'}" value="${sand?.default_value || ''}" oninput="calc()">
+              <div class="sub-preview" id="d2_sand-p"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 4日目：巡回まとめ（大きい1枠）
+    if (day.day === 4) {
+      const landVal = (day.items || []).find(i => i.id === 'd4_patrol_land_val');
+      const patrolItem = (day.items || []).find(i => i.id === 'd4_patrol_item');
+      const helpBtn = landVal?.help_img
+        ? `<button type="button" class="help-btn" onclick="event.stopPropagation(); showModal('${escAttr(landVal.help_img)}')">💡 場所</button>`
+        : '';
+      gridRows += `
+        <div class="item-row span-2 is-empty" id="row_d4_patrol_group" data-has-input="true" data-filled="false">
+          <div class="label-container">
+            <div class="label-main">
+              <label>巡回（土地重視）</label>
+              ${bonusBadgeHtml('b_land')}
+            </div>
+            ${helpBtn ? `<div class="btn-group">${helpBtn}</div>` : ''}
+          </div>
+          <div class="group-grid-2">
+            <div class="group-field">
+              <label for="d4_patrol_land_val">1回の土地獲得数</label>
+              <input type="text" id="d4_patrol_land_val" class="save-input" placeholder="${landVal?.placeholder || '例: 2.24万'}" value="${landVal?.default_value || ''}" oninput="calc()">
+            </div>
+            <div class="group-field">
+              <label for="d4_patrol_item">回復薬 (1個=巡回1回分)</label>
+              <input type="text" id="d4_patrol_item" class="save-input" placeholder="${patrolItem?.placeholder || '例: 50'}" value="${patrolItem?.default_value || ''}" oninput="calc()">
+              <div class="sub-preview" id="d4_patrol_item-p"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 5日目：諸子百家（大きい1枠）
     if (day.day === 5 && day.kangaku_market) {
       const helpBtn = day.kangaku_market.help_img
-        ? `<button type="button" class="help-btn" onclick="event.stopPropagation(); showModal('${day.kangaku_market.help_img}')">💡 場所を確認</button>`
+        ? `<button type="button" class="help-btn" onclick="event.stopPropagation(); showModal('${escAttr(day.kangaku_market.help_img)}')">💡 場所</button>`
         : '';
-      setupRows += `
-        <div class="item-row span-2 is-empty" id="row_d5_kangaku_speed" data-has-input="true" data-filled="false">
+      const cardPeople = (day.items || []).find(i => i.id === 'd5_kangaku_card_people');
+      const cardItem = (day.items || []).find(i => i.id === 'd5_kangaku');
+      gridRows += `
+        <div class="item-row span-2 is-empty" id="row_d5_kangaku_group" data-has-input="true" data-filled="false">
           <div class="label-container">
-            <label for="d5_kangaku_speed">諸子百家：学習人数 (人/分)</label>
-            ${helpBtn}
+            <div class="label-main"><label>諸子百家</label></div>
+            ${helpBtn ? `<div class="btn-group">${helpBtn}</div>` : ''}
           </div>
-          <input type="text" id="d5_kangaku_speed" class="save-input" placeholder="例: 410" value="${day.kangaku_market.default_speed || ''}" oninput="calc()">
-        </div>
-        <div class="item-row is-empty" id="row_d5_kangaku_72h" data-has-input="true" data-filled="false">
-          <div class="label-container"><label for="d5_kangaku_72h">諸子百家：貯めた時間 (時間 / 最大72時間)</label></div>
-          <input type="text" id="d5_kangaku_72h" class="save-input" placeholder="時間 (例: 72)" value="${day.kangaku_market.default_h72 || ''}" oninput="calc()">
-          <div class="sub-preview" id="d5_kangaku_72h-p"></div>
-        </div>
-        <div class="item-row is-empty" id="row_d5_kangaku_22h" data-has-input="true" data-filled="false">
-          <div class="label-container"><label for="d5_kangaku_22h">諸子百家：時間経過 (時間 / 最大22時間)</label></div>
-          <input type="text" id="d5_kangaku_22h" class="save-input" placeholder="時間 (例: 22)" value="${day.kangaku_market.default_h22 || ''}" oninput="calc()">
-          <div class="sub-preview" id="d5_kangaku_22h-p"></div>
+          <div class="group-grid-3">
+            <div class="group-field">
+              <label for="d5_kangaku_speed">学習人数 (人/分)</label>
+              <input type="text" id="d5_kangaku_speed" class="save-input" placeholder="例: 410" value="${day.kangaku_market.default_speed || ''}" oninput="calc()">
+            </div>
+            <div class="group-field">
+              <label for="d5_kangaku_card_people">勧学札1枚あたり</label>
+              <input type="text" id="d5_kangaku_card_people" class="save-input" placeholder="例: 410" value="${cardPeople?.default_value || '410'}" oninput="calc()">
+              <div class="sub-preview" id="d5_kangaku_card_people-p"></div>
+            </div>
+            <div class="group-field">
+              <label for="d5_kangaku">勧学札 (枚数)</label>
+              <input type="text" id="d5_kangaku" class="save-input" placeholder="${cardItem?.placeholder || '例: 100'}" value="${cardItem?.default_value || ''}" oninput="calc()">
+              <div class="sub-preview" id="d5_kangaku-p"></div>
+            </div>
+          </div>
+          <div class="group-grid-2">
+            <div class="group-field">
+              <label for="d5_kangaku_72h">貯めた時間 (最大72時間)</label>
+              <input type="text" id="d5_kangaku_72h" class="save-input" placeholder="例: 72" value="${day.kangaku_market.default_h72 || ''}" oninput="calc()">
+              <div class="sub-preview" id="d5_kangaku_72h-p"></div>
+            </div>
+            <div class="group-field">
+              <label for="d5_kangaku_22h">時間経過蓄積分 (最大22時間)</label>
+              <input type="text" id="d5_kangaku_22h" class="save-input" placeholder="例: 22" value="${day.kangaku_market.default_h22 || ''}" oninput="calc()">
+              <div class="sub-preview" id="d5_kangaku_22h-p"></div>
+            </div>
+          </div>
         </div>
       `;
     }
 
-    // アイテムを「基礎・時間経過」と「消費アイテム」に仕分け
-    const setupTypes = new Set([
-      'sand_ratio',
-      'd4_patrol_land_val',
-      'd6_fukuryo_speed',
-      'd6_fukuryo_hours',
-      'd6_fukuryo_elapsed',
-      'd2_factory_rate',
-      'd2_egypt_time_summary',
-      'd3_resource_fixed',
-      'kangaku_card_people'
+    // 6日目：富貴栄華（大きい1枠）
+    if (day.day === 6) {
+      const sp = (day.items || []).find(i => i.id === 'd6_fukuryo_speed');
+      const hr = (day.items || []).find(i => i.id === 'd6_fukuryo_hours');
+      const el = (day.items || []).find(i => i.id === 'd6_fukuryo_elapsed_h');
+      const it = (day.items || []).find(i => i.id === 'd6_fukuryo');
+      const helpBtn = sp?.help_img
+        ? `<button type="button" class="help-btn" onclick="event.stopPropagation(); showModal('${escAttr(sp.help_img)}')">💡 場所</button>`
+        : '';
+      const noteBtn = sp?.note
+        ? `<button type="button" class="note-btn" onclick="event.stopPropagation(); showNoteModal('富貴栄華', '${escAttr(sp.note)}')">ℹ️ ヒント</button>`
+        : '';
+      gridRows += `
+        <div class="item-row span-2 is-empty" id="row_d6_fukuryo_group" data-has-input="true" data-filled="false">
+          <div class="label-container">
+            <div class="label-main"><label>富貴栄華</label></div>
+            <div class="btn-group">${noteBtn}${helpBtn}</div>
+          </div>
+          <div class="group-grid-2">
+            <div class="group-field">
+              <label for="d6_fukuryo_speed">移動速度</label>
+              <input type="text" id="d6_fukuryo_speed" class="save-input" placeholder="${sp?.placeholder || '例: 300'}" value="${sp?.default_value || ''}" oninput="calc()">
+            </div>
+            <div class="group-field">
+              <label for="d6_fukuryo">茯苓餅 (1個=30分間)</label>
+              <input type="text" id="d6_fukuryo" class="save-input" placeholder="${it?.placeholder || '例: 370'}" value="${it?.default_value || ''}" oninput="calc()">
+              <div class="sub-preview" id="d6_fukuryo-p"></div>
+            </div>
+          </div>
+          <div class="group-grid-2">
+            <div class="group-field">
+              <label for="d6_fukuryo_hours">貯めた時間 (最大200時間)</label>
+              <input type="text" id="d6_fukuryo_hours" class="save-input" placeholder="${hr?.placeholder || '例: 200'}" value="${hr?.default_value || ''}" oninput="calc()">
+              <div class="sub-preview" id="d6_fukuryo_hours-p"></div>
+            </div>
+            <div class="group-field">
+              <label for="d6_fukuryo_elapsed_h">時間経過蓄積分 (最大22時間)</label>
+              <input type="text" id="d6_fukuryo_elapsed_h" class="save-input" placeholder="${el?.placeholder || '例: 22'}" value="${el?.default_value || ''}" oninput="calc()">
+              <div class="sub-preview" id="d6_fukuryo_elapsed_h-p"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const handledIds = new Set([
+      'd1_senden',
+      'd2_factory_1', 'd2_factory_2', 'd2_factory_3', 'd2_egypt_72h', 'd2_egypt_22h', 'd2_egypt_time_summary', 'd2_trib', 'd2_sand_ratio', 'd2_sand',
+      'd4_patrol_land_val', 'd4_patrol_item',
+      'd5_kangaku_card_people', 'd5_kangaku',
+      'd6_fukuryo_speed', 'd6_fukuryo_hours', 'd6_fukuryo_elapsed_h', 'd6_fukuryo'
     ]);
 
-    const factoryItems = day.day === 2 && day.items
-      ? day.items.filter(item => ['d2_factory_1', 'd2_factory_2', 'd2_factory_3'].includes(item.id))
-      : [];
-    let factoryRendered = false;
+    const chikiIds = new Set(['d1_flower', 'd1_kanzashi', 'd1_gyoku', 'd6_flower', 'd6_kanzashi', 'd6_gyoku']);
+    const chikiItems = day.items ? day.items.filter(item => chikiIds.has(item.id)) : [];
+    let chikiRendered = false;
 
     if (day.items) {
       day.items.forEach(item => {
-        if (factoryItems.length === 3 && ['d2_factory_1', 'd2_factory_2', 'd2_factory_3'].includes(item.id)) {
-          if (!factoryRendered) {
-            factoryRendered = true;
-            const fieldsHtml = factoryItems.map((f, idx) => `
-              <div class="factory-field">
-                <label for="${f.id}">${idx + 1}号 (個/分)</label>
-                <input type="text" id="${f.id}" class="save-input" placeholder="${f.placeholder || ''}" value="${f.default_value || ''}" oninput="calc()">
+        if (handledIds.has(item.id)) return;
+
+        if (chikiItems.length === 3 && chikiIds.has(item.id)) {
+          if (!chikiRendered) {
+            chikiRendered = true;
+            const shortNames = ['お花 (+1)', '簪 (+3)', '玉 (+10)'];
+            const fieldsHtml = chikiItems.map((c, idx) => `
+              <div class="group-field">
+                <label for="${c.id}">${shortNames[idx] || c.label}</label>
+                <input type="text" id="${c.id}" class="save-input" placeholder="${c.placeholder || '個数'}" value="${c.default_value || ''}" oninput="calc()">
+                <div class="sub-preview" id="${c.id}-p"></div>
               </div>
             `).join('');
-            setupRows += `
-              <div class="item-row span-2 is-empty" id="row_d2_factory_group" data-has-input="true" data-filled="false">
-                <div class="label-container"><label>エジプト：加工工場（1〜3号）</label></div>
-                <div class="factory-grid">${fieldsHtml}</div>
+            gridRows += `
+              <div class="item-row span-2 is-empty" id="row_d${day.day}_chiki_group" data-has-input="true" data-filled="false">
+                <div class="label-container">
+                  <div class="label-main">
+                    <label>知己アイテム（3列）</label>
+                    ${bonusBadgeHtml('b_kokando')}
+                  </div>
+                </div>
+                <div class="group-grid-3">${fieldsHtml}</div>
               </div>
             `;
           }
           return;
         }
 
-        if (setupTypes.has(item.type)) {
-          setupRows += buildItemRowHtml(item);
-        } else {
-          consumeRows += buildItemRowHtml(item);
-        }
+        gridRows += buildItemRowHtml(item);
       });
-    }
-
-    let bodyHtml = '';
-    if (setupRows) {
-      bodyHtml += `
-        <div class="section-block">
-          <div class="section-heading">基礎設定・時間経過</div>
-          <div class="items-grid">${setupRows}</div>
-        </div>
-      `;
-    }
-    if (consumeRows) {
-      bodyHtml += `
-        <div class="section-block">
-          <div class="section-heading">消費アイテム・アクション</div>
-          <div class="items-grid">${consumeRows}</div>
-        </div>
-      `;
     }
 
     dayWrap.innerHTML = `
@@ -335,7 +519,7 @@ function renderUI() {
         <span>${day.title}</span>
         <span class="day-subtotal" id="d${day.day}_total_disp">0 pt</span>
       </div>
-      <div class="day-card">${bodyHtml}</div>
+      <div class="day-card"><div class="items-grid">${gridRows}</div></div>
     `;
     daysContainer.appendChild(dayWrap);
   });
@@ -399,14 +583,13 @@ function loadInputs() {
 function clearAll() {
   if (confirm('すべての入力数値をクリア（リセット）しますか？')) {
     document.querySelectorAll('.save-input').forEach(input => {
-      if (input.id === 'd1_night_speed') input.value = '2.73万';
+      if (input.id === 'd1_night_speed') input.value = '2.67';
       else if (input.id === 'd1_night_72h') input.value = '72';
       else if (input.id === 'd1_night_22h') input.value = '22';
       else if (input.id === 'd2_sand_ratio') input.value = '57';
       else if (input.id === 'd2_factory_1') input.value = '2.30';
       else if (input.id === 'd2_factory_2') input.value = '2.10';
       else if (input.id === 'd2_factory_3') input.value = '1.90';
-      else if (input.id === 'd2_egypt_72h') input.value = '72';
       else if (input.id === 'd2_egypt_22h') input.value = '22';
       else if (input.id === 'd4_patrol_land_val') input.value = '2.24万';
       else if (input.id === 'd5_kangaku_speed') input.value = '410';
@@ -452,12 +635,38 @@ function calc() {
       const pt22 = d1_h22 * (d1_speed / 10000) * 100;
 
       const p72El = document.getElementById('d1_night_72h-p');
-      if (p72El) p72El.innerText = d1_h72 ? `${d1_h72}時間 ➔ ${pt72.toLocaleString(undefined, {maximumFractionDigits: 1})} pt` : '';
+      if (p72El) p72El.innerText = d1_h72 ? `${d1_h72}h ➔ ${pt72.toLocaleString(undefined, {maximumFractionDigits: 1})} pt` : '';
 
       const p22El = document.getElementById('d1_night_22h-p');
-      if (p22El) p22El.innerText = d1_h22 ? `${d1_h22}時間 ➔ ${pt22.toLocaleString(undefined, {maximumFractionDigits: 1})} pt` : '';
+      if (p22El) p22El.innerText = d1_h22 ? `${d1_h22}h ➔ ${pt22.toLocaleString(undefined, {maximumFractionDigits: 1})} pt` : '';
 
       dayTotal += (pt72 + pt22);
+    }
+
+    // 2日目：エジプト72時間MAX目安＆時間経過蓄積分
+    if (day.day === 2) {
+      const r1 = parseNum(document.getElementById('d2_factory_1')?.value);
+      const r2 = parseNum(document.getElementById('d2_factory_2')?.value);
+      const r3 = parseNum(document.getElementById('d2_factory_3')?.value);
+      const totalRatePerMin = r1 + r2 + r3;
+
+      const trib72 = totalRatePerMin * 60 * 72;
+      const prayers72 = Math.floor(trib72 / 100);
+      const pt72 = prayers72 * 25;
+      const guideEl = document.getElementById('d2_egypt_72h_guide');
+      if (guideEl) {
+        guideEl.innerHTML = `72時間MAX目安（合計 ${totalRatePerMin.toFixed(2)}個/分）：貢物 約${Math.floor(trib72).toLocaleString()}個（祈祷約${prayers72.toLocaleString()}回 / 約${pt72.toLocaleString()}pt）※下の「時の砂」入力の目安`;
+      }
+
+      const h22 = parseNum(document.getElementById('d2_egypt_22h')?.value);
+      const trib22 = totalRatePerMin * 60 * h22;
+      const prayers22 = Math.floor(trib22 / 100);
+      const pt22 = prayers22 * 25;
+      const p22El = document.getElementById('d2_egypt_22h-p');
+      if (p22El) {
+        p22El.innerHTML = h22 ? `貢物${Math.floor(trib22).toLocaleString()} (祈祷${prayers22.toLocaleString()}回) ➔ <span class="boost-pt">${pt22.toLocaleString()} pt</span>` : '';
+      }
+      dayTotal += pt22;
     }
 
     // 5日目：諸子百家経過計算
@@ -470,16 +679,18 @@ function calc() {
       const pt22 = d5_speed * 60 * d5_h22 * 0.01;
 
       const p72El = document.getElementById('d5_kangaku_72h-p');
-      if (p72El) p72El.innerText = d5_h72 ? `${d5_h72}時間 ➔ ${pt72.toLocaleString(undefined, {maximumFractionDigits: 1})} pt` : '';
+      if (p72El) p72El.innerText = d5_h72 ? `${d5_h72}h ➔ ${pt72.toLocaleString(undefined, {maximumFractionDigits: 1})} pt` : '';
 
       const p22El = document.getElementById('d5_kangaku_22h-p');
-      if (p22El) p22El.innerText = d5_h22 ? `${d5_h22}時間 ➔ ${pt22.toLocaleString(undefined, {maximumFractionDigits: 1})} pt` : '';
+      if (p22El) p22El.innerText = d5_h22 ? `${d5_h22}h ➔ ${pt22.toLocaleString(undefined, {maximumFractionDigits: 1})} pt` : '';
 
       dayTotal += (pt72 + pt22);
     }
 
     if (day.items) {
       day.items.forEach(item => {
+        if (['d2_factory_rate', 'd2_egypt_time_summary'].includes(item.type)) return;
+
         const mult = item.tech_key ? getMult(item.tech_key) : 1;
         let itemPt = 0;
 
@@ -489,28 +700,6 @@ function calc() {
           itemPt = sendenN * ((d1_speed / 10000) / 6) * 100;
           const pEl = document.getElementById(`${item.id}-p`);
           if (pEl) pEl.innerText = sendenN ? `${sendenN.toLocaleString()}枚 ➔ ${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt` : '';
-        }
-        else if (item.type === 'd2_factory_rate') {
-          itemPt = 0;
-        }
-        else if (item.type === 'd2_egypt_time_summary') {
-          const r1 = parseNum(document.getElementById('d2_factory_1')?.value);
-          const r2 = parseNum(document.getElementById('d2_factory_2')?.value);
-          const r3 = parseNum(document.getElementById('d2_factory_3')?.value);
-          const totalRatePerMin = r1 + r2 + r3;
-
-          const h72 = parseNum(document.getElementById('d2_egypt_72h')?.value);
-          const h22 = parseNum(document.getElementById('d2_egypt_22h')?.value);
-          const totalHours = h72 + h22;
-
-          const totalTrib = totalRatePerMin * 60 * totalHours;
-          const prayers = Math.floor(totalTrib / 100);
-          itemPt = prayers * 25;
-
-          const el = document.getElementById(`${item.id}_disp`);
-          if (el) {
-            el.innerHTML = `合計 ${totalRatePerMin.toFixed(2)}個/分 × ${totalHours}時間 = 貢物 ${Math.floor(totalTrib).toLocaleString()}個 (祈祷${prayers.toLocaleString()}回分) ➔ <span class="boost-pt">${itemPt.toLocaleString()} pt</span>`;
-          }
         }
         else if (item.type === 'd6_fukuryo_hours') {
           const speedVal = parseNum(document.getElementById('d6_fukuryo_speed')?.value);
@@ -525,7 +714,7 @@ function calc() {
 
           const pEl = document.getElementById(`${item.id}-p`);
           if (pEl) {
-            pEl.innerText = hoursVal ? `${hoursVal}時間分 (移動約${trips.toFixed(1)}回 / ${Math.floor(totalDist).toLocaleString()}里) ➔ ${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt` : '';
+            pEl.innerText = hoursVal ? `約${trips.toFixed(1)}回 / ${Math.floor(totalDist).toLocaleString()}里 ➔ ${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt` : '';
           }
         }
         else if (item.type === 'd6_fukuryo_elapsed') {
@@ -541,7 +730,7 @@ function calc() {
 
           const pEl = document.getElementById(`${item.id}-p`);
           if (pEl) {
-            pEl.innerText = elapsedH ? `${elapsedH}時間 ➔ +${chargeH}時間分 (移動約${trips.toFixed(1)}回 / ${Math.floor(totalDist).toLocaleString()}里) ➔ ${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt` : '';
+            pEl.innerText = elapsedH ? `+${chargeH}h分 (約${trips.toFixed(1)}回) ➔ ${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt` : '';
           }
         }
         else if (item.type === 'd6_fukuryo_item') {
@@ -557,7 +746,7 @@ function calc() {
 
           const pEl = document.getElementById(`${item.id}-p`);
           if (pEl) {
-            pEl.innerText = itemN ? `${itemN.toLocaleString()}個 (移動約${trips.toFixed(1)}回 / ${Math.floor(totalDist).toLocaleString()}里) ➔ ${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt` : '';
+            pEl.innerText = itemN ? `約${trips.toFixed(1)}回 / ${Math.floor(totalDist).toLocaleString()}里 ➔ ${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt` : '';
           }
         }
         else if (item.type === 'patrol_item') {
@@ -566,7 +755,7 @@ function calc() {
           itemPt = itemN * kokandoPtPerTimes;
 
           const pEl = document.getElementById(`${item.id}-p`);
-          if (pEl) pEl.innerText = itemN ? `${itemN.toLocaleString()}個 (巡回${itemN.toLocaleString()}回分) ➔ ${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt (期待値)` : '';
+          if (pEl) pEl.innerText = itemN ? `巡回${itemN.toLocaleString()}回分 ➔ ${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt (期待値)` : '';
         }
         else if (item.type === 'd4_patrol_item') {
           const itemN = parseNum(document.getElementById(item.id)?.value);
@@ -577,7 +766,7 @@ function calc() {
           itemPt = itemN * (landPtPerTimes + dropItemPt);
 
           const pEl = document.getElementById(`${item.id}-p`);
-          if (pEl) pEl.innerText = itemN ? `${itemN.toLocaleString()}個 (巡回${itemN.toLocaleString()}回分) ➔ ${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt (期待値)` : '';
+          if (pEl) pEl.innerText = itemN ? `巡回${itemN.toLocaleString()}回分 ➔ ${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt (期待値)` : '';
         }
         else if (item.type === 'd4_omikuji') {
           const fuzenUn = parseNum(document.getElementById(item.id)?.value);
@@ -606,14 +795,6 @@ function calc() {
             }
           }
         }
-        else if (item.type === 'unverified_exclude') {
-          itemPt = 0;
-          const num = parseNum(document.getElementById(item.id)?.value);
-          const pEl = document.getElementById(`${item.id}-p`);
-          if (pEl) {
-            pEl.innerText = num ? '※計算方法未確認のため合計から除外中' : '※計算方法未確認のため一旦除外中';
-          }
-        }
         else if (item.type === 'kangaku_card' || item.type === 'kangaku_card_people') {
           const speedVal = parseNum(document.getElementById('d5_kangaku_speed')?.value);
           const cardN = parseNum(document.getElementById(item.id)?.value);
@@ -635,7 +816,7 @@ function calc() {
           const count = Math.floor(tribTotal / 100);
           itemPt = count * 25;
           const pEl = document.getElementById(`${item.id}-p`);
-          if (pEl) pEl.innerText = num ? `時の砂${num.toLocaleString()}個 (貢物${tribTotal.toLocaleString()}個 / 祈祷${count.toLocaleString()}回分) ➔ ${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt` : '';
+          if (pEl) pEl.innerText = num ? `貢物${tribTotal.toLocaleString()}個 (祈祷${count.toLocaleString()}回) ➔ ${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt` : '';
         }
         else if (['sand_ratio', 'd4_patrol_land_val', 'd6_fukuryo_speed'].includes(item.type)) {
           itemPt = 0;
@@ -649,7 +830,7 @@ function calc() {
         else if (item.type === 'fixed_ship') {
           itemPt = item.base_pt * mult;
           const el = document.getElementById(`${item.id}_disp`);
-          if (el) el.innerText = `${Math.floor(itemPt).toLocaleString()} pt 固定 (船団派遣倍率反映)`;
+          if (el) el.innerText = `${Math.floor(itemPt).toLocaleString()} pt 固定`;
         }
         else if (item.type === 'fixed_simple') {
           itemPt = item.base_pt;
@@ -662,7 +843,7 @@ function calc() {
           const el = document.getElementById(`${item.id}_disp`);
           if (el) {
             if (mult > 1) {
-              el.innerHTML = `基本: ${basePt.toLocaleString()} ➔ <span class="boost-pt">${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt</span> (22時間÷10分×3pt / 領地資源倍率反映)`;
+              el.innerHTML = `基本: ${basePt.toLocaleString()} ➔ <span class="boost-pt">${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt</span> (22時間÷10分×3pt)`;
             } else {
               el.innerHTML = `➔ <span class="boost-pt">${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt</span> (22時間÷10分×3pt)`;
             }
@@ -671,16 +852,11 @@ function calc() {
         else {
           const num = parseNum(document.getElementById(item.id)?.value);
           itemPt = num * item.unit_pt * mult;
-          const baseTotal = num * item.unit_pt;
 
           const pEl = document.getElementById(`${item.id}-p`);
           if (pEl) {
             if (num) {
-              if (mult > 1) {
-                pEl.innerHTML = `基本: ${baseTotal.toLocaleString()} ➔ <span class="boost-pt">${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt</span>`;
-              } else {
-                pEl.innerHTML = `➔ <span class="boost-pt">${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt</span>`;
-              }
+              pEl.innerHTML = `<span class="boost-pt">${itemPt.toLocaleString(undefined, {maximumFractionDigits: 1})} pt</span>`;
             } else {
               pEl.innerHTML = '';
             }
