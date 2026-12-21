@@ -572,3 +572,6 @@ h2 {
   background: #ffffff;
 }
 
+
+.field-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.help-btn-inline { padding: 2px 6px; font-size: 0.72rem; }

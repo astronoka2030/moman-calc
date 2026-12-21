@@ -254,9 +254,7 @@ function renderUI() {
 
     // 1日目：盛唐夜市（大きい1枠）
     if (day.day === 1 && day.night_market) {
-      const helpBtn = day.night_market.help_img
-        ? `<button type="button" class="help-btn" onclick="event.stopPropagation(); showModal('${escAttr(day.night_market.help_img)}')">💡 場所</button>`
-        : '';
+      const helpBtn = '';
       const sendenItem = (day.items || []).find(it => it.id === 'd1_senden');
       gridRows += `
         <div class="item-row span-2 is-empty" id="row_d1_night_group" data-has-input="true" data-filled="false">
@@ -265,8 +263,8 @@ function renderUI() {
             ${helpBtn ? `<div class="btn-group">${helpBtn}</div>` : ''}
           </div>
           <div class="group-grid-2">
-            <div class="group-field">
-              <label for="d1_night_speed">来客人数 (人/時間)</label>
+            <div class="group-field base-input-box">
+              <div class="field-top"><label for="d1_night_speed">来客人数 (人/時間)</label>${day.night_market.help_img ? `<button type="button" class="help-btn help-btn-inline" onclick="event.stopPropagation(); showModal('${escAttr(day.night_market.help_img)}')">💡 場所</button>` : ''}</div>
               <input type="text" id="d1_night_speed" class="save-input" placeholder="例: 2.67万" value="${day.night_market.default_speed || ''}" oninput="calc()">
             </div>
             <div class="group-field">
@@ -341,7 +339,7 @@ function renderUI() {
             </div>
           </div>
           <div class="group-grid-2">
-            <div class="group-field">
+            <div class="group-field base-input-box">
               <label for="d2_sand_ratio">時の砂1個の貢物数</label>
               <input type="text" id="d2_sand_ratio" class="save-input" placeholder="${ratio?.placeholder || '例: 57'}" value="${ratio?.default_value || ''}" oninput="calc()">
             </div>
@@ -372,7 +370,7 @@ function renderUI() {
             ${helpBtn ? `<div class="btn-group">${helpBtn}</div>` : ''}
           </div>
           <div class="group-grid-2">
-            <div class="group-field">
+            <div class="group-field base-input-box">
               <label for="d4_patrol_land_val">1回の土地獲得数</label>
               <input type="text" id="d4_patrol_land_val" class="save-input" placeholder="${landVal?.placeholder || '例: 2.24万'}" value="${landVal?.default_value || ''}" oninput="calc()">
             </div>
@@ -400,7 +398,7 @@ function renderUI() {
             ${helpBtn ? `<div class="btn-group">${helpBtn}</div>` : ''}
           </div>
           <div class="group-grid-3">
-            <div class="group-field">
+            <div class="group-field base-input-box">
               <label for="d5_kangaku_speed">学習人数 (人/分)</label>
               <input type="text" id="d5_kangaku_speed" class="save-input" placeholder="例: 410" value="${day.kangaku_market.default_speed || ''}" oninput="calc()">
             </div>
@@ -450,7 +448,7 @@ function renderUI() {
             <div class="btn-group">${noteBtn}${helpBtn}</div>
           </div>
           <div class="group-grid-2">
-            <div class="group-field">
+            <div class="group-field base-input-box">
               <label for="d6_fukuryo_speed">移動速度</label>
               <input type="text" id="d6_fukuryo_speed" class="save-input" placeholder="${sp?.placeholder || '例: 300'}" value="${sp?.default_value || ''}" oninput="calc()">
             </div>
