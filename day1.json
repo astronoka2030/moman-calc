@@ -23,18 +23,6 @@
       "tech_key": "b_kokando"
     },
     {
-      "id": "d1_rekiei_gyokuin",
-      "label": "歴兵玉印 (厲兵玉印) (1個=100pt)",
-      "placeholder": "例: 100",
-      "unit_pt": 100
-    },
-    {
-      "id": "d1_gunki_kan",
-      "label": "軍機巻 (1個=10pt)",
-      "placeholder": "例: 100",
-      "unit_pt": 10
-    },
-    {
       "id": "d1_flower",
       "label": "お花 (好感度+1 / 1個=10pt)",
       "placeholder": "例: 100",
@@ -54,6 +42,18 @@
       "placeholder": "例: 1.49万",
       "unit_pt": 100,
       "tech_key": "b_kokando"
+    },
+    {
+      "id": "d1_rekiei_gyokuin",
+      "label": "歴兵玉印 (厲兵玉印) (1個=100pt)",
+      "placeholder": "例: 100",
+      "unit_pt": 100
+    },
+    {
+      "id": "d1_gunki_kan",
+      "label": "軍機巻 (1個=10pt)",
+      "placeholder": "例: 100",
+      "unit_pt": 10
     },
     {
       "id": "d1_ship_fixed",
