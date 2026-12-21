@@ -507,7 +507,7 @@ function renderUI() {
               <div class="item-row span-2 is-empty" id="row_d${day.day}_chiki_group" data-has-input="true" data-filled="false">
                 <div class="label-container">
                   <div class="label-main">
-                    <label>知己アイテム（3列）</label>
+                    <label>知己アイテム</label>
                     ${bonusBadgeHtml('b_kokando')}
                   </div>
                 </div>
